@@ -1,0 +1,22 @@
+import { makeStore, type RootState } from './store.ts';
+import { hydrateRoot } from 'react-dom/client';
+import { Provider } from 'react-redux';
+import App from './App.tsx';
+import './index.css';
+
+declare global {
+    interface Window {
+        __PRELOADED_STATE__?: RootState;
+    }
+}
+
+const store = makeStore(window.__PRELOADED_STATE__);
+
+delete window.__PRELOADED_STATE__;
+
+hydrateRoot(
+    document.getElementById('root')!,
+    <Provider store={store}>
+        <App />
+    </Provider>
+);

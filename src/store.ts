@@ -12,3 +12,5 @@ export function makeStore(preloadedState?: { app: { title: string } }) {
         preloadedState
     })
 }
+
+export type RootState = ReturnType<ReturnType<typeof makeStore>['getState']>
