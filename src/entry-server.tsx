@@ -1,3 +1,4 @@
+import './index.css';
 import { renderToString } from 'react-dom/server';
 import App from './App';
 import { makeStore } from './store';

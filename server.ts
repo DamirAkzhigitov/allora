@@ -2,7 +2,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import express from 'express';
 import type { NextFunction, Request, Response } from 'express';
-import { createServer as createViteServer, type ViteDevServer } from 'vite';
+import {
+    createServer as createViteServer,
+    type EnvironmentModuleNode,
+    type ViteDevServer
+} from 'vite';
 
 const isProd = process.env.NODE_ENV === 'production';
 const root = import.meta.dirname;
@@ -13,6 +17,32 @@ type RenderResult = { html: string; state: unknown };
 function stateScript(state: unknown) {
     const json = JSON.stringify(state).replace(/</g, '\\u003c');
     return `<script>window.__PRELOADED_STATE__ = ${json}</script>`;
+}
+
+function cssUrls(mod: EnvironmentModuleNode, seen = new Set<string>()): string[] {
+    if (seen.has(mod.url)) return [];
+    seen.add(mod.url);
+
+    const urls: string[] = [];
+    const clean = mod.url.split('?')[0];
+    if (clean.startsWith('/src/') && clean.endsWith('.css')) urls.push(clean);
+    for (const child of mod.importedModules) urls.push(...cssUrls(child, seen));
+    return urls;
+}
+
+async function devCss(vite: ViteDevServer) {
+    const entry = await vite.environments.ssr.moduleGraph.getModuleByUrl('/src/entry-server.tsx');
+    if (!entry) return '';
+
+    const tags = await Promise.all(
+        cssUrls(entry).map(async (url) => {
+            const result = await vite.transformRequest(`${url}?direct`);
+            const css = result?.code?.trim();
+            if (!css) return '';
+            return `<style data-vite-dev-css>${css.replace(/<\/style/gi, '<\\/style')}</style>`;
+        })
+    );
+    return tags.join('');
 }
 
 async function start() {
@@ -44,7 +74,9 @@ async function start() {
             }
 
             const rendered = await render();
+            const css = !isProd && vite ? await devCss(vite) : '';
             const page = template
+                .replace('<!--app-css-->', () => css)
                 .replace('<!--app-html-->', () => rendered.html)
                 .replace('<!--app-state-->', () => stateScript(rendered.state));
 

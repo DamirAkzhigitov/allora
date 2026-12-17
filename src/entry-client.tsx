@@ -4,6 +4,8 @@ import { Provider } from 'react-redux';
 import App from './App.tsx';
 import './index.css';
 
+document.querySelectorAll('[data-vite-dev-css]').forEach((node) => node.remove());
+
 declare global {
     interface Window {
         __PRELOADED_STATE__?: RootState;
