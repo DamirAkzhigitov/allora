@@ -1,8 +1,12 @@
+import homeAppliance from './images/home_appliance.webp';
+import pc from './images/pc.webp';
+
 export type Category = {
     id: string;
     title: string;
     detail: string;
     large?: boolean;
+    image?: string;
 };
 
 /** Temporary stand-ins until categories come from the catalog. */
@@ -11,7 +15,8 @@ export const categories: Category[] = [
         id: 'home-appliances',
         title: 'Home appliances',
         detail: 'Fridges, washers, ovens',
-        large: true
+        large: true,
+        image: homeAppliance
     },
     {
         id: 'small-appliances',
@@ -32,7 +37,8 @@ export const categories: Category[] = [
         id: 'pc',
         title: 'PC',
         detail: 'Laptops, desktops, monitors',
-        large: true
+        large: true,
+        image: pc
     },
     {
         id: 'phones',
