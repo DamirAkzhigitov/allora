@@ -1,12 +1,13 @@
-import './App.css'
+import './App.css';
+import { MainView } from './modules/Home/MainView.tsx';
 
 function App() {
-
-  return (
-      <>
-        Allora
-      </>
-  )
+    return (
+        <>
+            Allora
+            <MainView />
+        </>
+    );
 }
 
-export default App
+export default App;
