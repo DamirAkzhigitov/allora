@@ -62,7 +62,7 @@ async function start() {
     app.use('*all', async (req: Request, res: Response, next: NextFunction) => {
         try {
             let template: string;
-            let render: () => RenderResult | Promise<RenderResult>;
+            let render: (url: string) => RenderResult | Promise<RenderResult>;
 
             if (isProd) {
                 template = fs.readFileSync(path.resolve(clientDist, 'index.html'), 'utf-8');
@@ -73,7 +73,7 @@ async function start() {
                 ({ render } = await vite!.ssrLoadModule('/src/entry-server.tsx'));
             }
 
-            const rendered = await render();
+            const rendered = await render(req.originalUrl);
             const css = !isProd && vite ? await devCss(vite) : '';
             const page = template
                 .replace('<!--app-css-->', () => css)
