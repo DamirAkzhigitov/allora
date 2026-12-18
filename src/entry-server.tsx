@@ -1,14 +1,17 @@
 import './index.css';
 import { renderToString } from 'react-dom/server';
+import { Provider } from 'react-redux';
+import { StaticRouter } from 'react-router';
 import App from './App';
 import { makeStore } from './store';
-import { Provider } from 'react-redux';
 
-export function render() {
+export function render(url: string) {
     const store = makeStore();
     const html = renderToString(
         <Provider store={store}>
-            <App />
+            <StaticRouter location={url}>
+                <App />
+            </StaticRouter>
         </Provider>
     );
 
