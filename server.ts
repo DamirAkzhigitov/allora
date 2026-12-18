@@ -53,6 +53,7 @@ async function start() {
         app.use(express.static(clientDist, { index: false }));
     } else {
         vite = await createViteServer({
+            configFile: path.resolve(root, 'vite.node.config.ts'),
             server: { middlewareMode: true },
             appType: 'custom'
         });
