@@ -1,7 +1,7 @@
 import './App.css';
 import { Route, Routes } from 'react-router';
-import { CategoryView } from './modules/Home/CategoryView.tsx';
-import { ItemView } from './modules/Home/ItemView.tsx';
+import { CategoryView } from './modules/CategoryPage/CategoryView.tsx';
+import { ItemView } from './modules/ItemPage/ItemView.tsx';
 import { MainView } from './modules/Home/MainView.tsx';
 import { NotFoundView } from './modules/Home/NotFoundView.tsx';
 

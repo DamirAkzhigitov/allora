@@ -1,7 +1,6 @@
-import './page.css';
 import { Link, useParams } from 'react-router';
-import { categories } from './categories.ts';
-import { findItem } from './items.ts';
+import { categories } from '../Home/categories.ts';
+import { findItem } from '../Home/items.ts';
 
 export function ItemView() {
     const { categoryId = '', itemId = '' } = useParams();
