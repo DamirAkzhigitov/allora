@@ -1,10 +1,21 @@
+import { useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import { Link, useParams } from 'react-router';
 import { categories } from '../Home/categories.ts';
-import { itemsForCategory } from '../Home/items.ts';
+import { loadCategoryItems, type AppDispatch, type RootState } from '../../store.ts';
 
 export function CategoryView() {
     const { categoryId = '' } = useParams();
     const category = categories.find((entry) => entry.id === categoryId);
+    const dispatch = useDispatch<AppDispatch>();
+    const catalog = useSelector((state: RootState) => state.catalog);
+    const matches = category !== undefined && catalog.categoryId === category.id;
+
+    useEffect(() => {
+        if (!category) return;
+        if (matches && catalog.itemsStatus !== 'idle') return;
+        void dispatch(loadCategoryItems(category.id));
+    }, [category, matches, catalog.itemsStatus, dispatch]);
 
     if (!category) {
         return (
@@ -19,7 +30,7 @@ export function CategoryView() {
         );
     }
 
-    const categoryItems = itemsForCategory(category.id);
+    const items = matches && catalog.itemsStatus === 'ready' ? catalog.items : [];
 
     return (
         <main className="page">
@@ -30,12 +41,25 @@ export function CategoryView() {
                 <h1>{category.title}</h1>
                 <p>{category.detail}</p>
             </header>
+            {matches && catalog.itemsStatus === 'error' ? (
+                <p className="page-missing">Items could not be loaded.</p>
+            ) : null}
+            {matches && catalog.itemsStatus === 'loading' ? <p>Loading items…</p> : null}
+            {matches && catalog.itemsStatus === 'ready' && items.length === 0 ? (
+                <p>No items yet.</p>
+            ) : null}
             <ul className="page-list">
-                {categoryItems.map((item) => (
+                {items.map((item) => (
                     <li key={item.id}>
                         <Link to={`/categories/${category.id}/items/${item.id}`}>
                             <h2>{item.title}</h2>
-                            <p>{item.detail}</p>
+                            {item.detail ? <p>{item.detail}</p> : null}
+                            {item.fromPrice ? (
+                                <p>
+                                    From {item.fromPrice} {item.fromCurrency}
+                                    {item.available ? '' : ' · Unavailable'}
+                                </p>
+                            ) : null}
                         </Link>
                     </li>
                 ))}
