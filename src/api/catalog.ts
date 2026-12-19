@@ -138,7 +138,7 @@ export type ItemListResponse = {
 export function apiBase() {
     const configured = import.meta.env.VITE_API_URL;
     if (configured) return configured.replace(/\/$/, '');
-    return 'https://allora-backend.damir-cy.workers.dev';
+    return 'https://api.agoralane.com';
 }
 
 type CatalogFetch = (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
