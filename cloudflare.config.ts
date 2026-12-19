@@ -7,7 +7,17 @@ export default defineConfig({
         compatibilityDate: '2026-12-18',
         assets: {
             htmlHandling: 'none',
-            runWorkerFirst: ['/*', '!/assets/*', '!/favicon.svg']
+            runWorkerFirst: [
+                '/*',
+                '!/assets/*',
+                '!/favicon.ico',
+                '!/favicon-16x16.png',
+                '!/favicon-32x32.png',
+                '!/apple-touch-icon.png',
+                '!/android-chrome-192x192.png',
+                '!/android-chrome-512x512.png',
+                '!/site.webmanifest'
+            ]
         },
         env: {
             ASSETS: bindings.assets()

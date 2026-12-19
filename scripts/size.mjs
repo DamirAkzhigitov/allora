@@ -86,7 +86,17 @@ function walk(directory) {
 }
 
 function groupOf(name, file) {
-    if (name === 'favicon.svg' || name === 'favicon.ico') return 'favicon';
+    if (
+        name === 'favicon.ico' ||
+        name === 'favicon-16x16.png' ||
+        name === 'favicon-32x32.png' ||
+        name === 'apple-touch-icon.png' ||
+        name === 'android-chrome-192x192.png' ||
+        name === 'android-chrome-512x512.png' ||
+        name === 'site.webmanifest'
+    ) {
+        return 'favicon';
+    }
     const ext = path.extname(file);
     for (const [group, extensions] of Object.entries(groups)) {
         if (extensions.includes(ext)) return group;
