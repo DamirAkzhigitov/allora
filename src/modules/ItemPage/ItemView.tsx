@@ -1,13 +1,26 @@
+import { useState } from 'react';
 import { Link, useParams } from 'react-router';
-import { isNotFoundError } from '../../api/catalog.ts';
+import { isNotFoundError, itemImageSrc } from '../../api/catalog.ts';
 import { useGetItemQuery } from '../../api/catalogApi.ts';
 import { categories } from '../Home/categories.ts';
 import { findDealUrl } from './findDeal.ts';
+import './ItemView.css';
 
 function formatSpec(value: unknown) {
     if (Array.isArray(value)) return value.join(', ');
     if (typeof value === 'boolean') return value ? 'Yes' : 'No';
     return String(value);
+}
+
+function ItemMedia({ src, alt }: { src: string; alt: string }) {
+    const [failedSrc, setFailedSrc] = useState('');
+    if (!src || failedSrc === src) return null;
+
+    return (
+        <div className="item-media">
+            <img src={src} alt={alt} onError={() => setFailedSrc(src)} />
+        </div>
+    );
 }
 
 export function ItemView() {
@@ -59,6 +72,7 @@ export function ItemView() {
             <Link className="page-back" to={`/categories/${category.id}`}>
                 {category.title}
             </Link>
+            <ItemMedia src={itemImageSrc(item.image)} alt={item.title} />
             <header className="page-header">
                 <h1>{item.title}</h1>
                 {item.brand ? <p>{item.brand}</p> : null}

@@ -22,6 +22,7 @@ import {
     CATEGORY_PAGE_SIZE,
     categoryItemsArg,
     categoryPageSearch,
+    itemImageSrc,
     type Attribute,
     type CategoryItemsArg,
     type FiltersResponse,
@@ -30,16 +31,7 @@ import {
 import { useGetCategoryFiltersQuery, useGetCategoryItemsQuery } from '../../api/catalogApi.ts';
 import { categories } from '../Home/categories.ts';
 import { findDealUrl } from '../ItemPage/findDeal.ts';
-import projectorBlack from './images/mr-jyg11-002.jpg';
-import projectorWhite from './images/mr-jv311-001.jpg';
-import projectorWhiteAlt from './images/mr-jyf11-002.jpg';
 import './CategoryView.css';
-
-const mockImages: Record<string, string> = {
-    'mr-jv311-001': projectorWhite,
-    'mr-jyf11-002': projectorWhiteAlt,
-    'mr-jyg11-002': projectorBlack
-};
 
 type ViewMode = 'list' | 'grid';
 
@@ -312,6 +304,23 @@ function AttributeFilter({
     );
 }
 
+function CategoryItemMedia({ item, href }: { item: Item; href: string }) {
+    const initial = (item.brand || item.title).trim().charAt(0).toUpperCase() || '•';
+    const src = itemImageSrc(item.image);
+    const [failedSrc, setFailedSrc] = useState('');
+    const showImage = Boolean(src) && failedSrc !== src;
+
+    return (
+        <Link className="category-item-media" to={href} aria-hidden="true" tabIndex={-1}>
+            {showImage ? (
+                <img src={src} alt="" onError={() => setFailedSrc(src)} />
+            ) : (
+                <span>{initial}</span>
+            )}
+        </Link>
+    );
+}
+
 function CategoryCard({
     item,
     categoryId,
@@ -326,14 +335,10 @@ function CategoryCard({
     const href = `/categories/${categoryId}/items/${item.id}`;
     const tags = itemTags(item);
     const highlights = itemHighlights(item, filters);
-    const initial = (item.brand || item.title).trim().charAt(0).toUpperCase() || '•';
-    const image = mockImages[item.id];
 
     return (
         <li className={view === 'grid' ? 'category-item category-item--grid' : 'category-item'}>
-            <Link className="category-item-media" to={href} aria-hidden="true" tabIndex={-1}>
-                {image ? <img src={image} alt="" /> : <span>{initial}</span>}
-            </Link>
+            <CategoryItemMedia item={item} href={href} />
             <div className="category-item-body">
                 <h2>
                     <Link to={href}>{item.title}</Link>

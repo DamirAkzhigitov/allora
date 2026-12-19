@@ -12,10 +12,16 @@ export type Item = {
     detail: string;
     brand: string;
     specs: Record<string, unknown>;
+    image: string;
     available: boolean;
     fromPrice: string | null;
     fromCurrency: string | null;
 };
+
+export function itemImageSrc(image: string | undefined) {
+    const value = image?.trim() ?? '';
+    return /^https?:\/\//i.test(value) ? value : '';
+}
 
 export type ItemDetail = Item & {
     offers: Offer[];
