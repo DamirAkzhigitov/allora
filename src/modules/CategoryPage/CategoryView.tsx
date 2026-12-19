@@ -41,6 +41,7 @@ export function CategoryView() {
                 <h1>{category.title}</h1>
                 <p>{category.detail}</p>
             </header>
+            <p className="page-note">Prices are indicative and may change.</p>
             {matches && catalog.itemsStatus === 'error' ? (
                 <p className="page-missing">Items could not be loaded.</p>
             ) : null}

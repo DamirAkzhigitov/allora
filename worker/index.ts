@@ -1,4 +1,4 @@
-import { render } from '../src/entry-server';
+import { applyDocumentMeta, render } from '../src/entry-server';
 
 type Assets = {
     fetch(input: Request | URL): Promise<Response>;
@@ -19,7 +19,7 @@ export default {
 
         const template = await templateResponse.text();
         const rendered = await render(url.pathname + url.search);
-        const page = template
+        const page = applyDocumentMeta(template, rendered.title, rendered.description)
             .replace('<!--app-css-->', '')
             .replace('<!--app-html-->', () => rendered.html)
             .replace('<!--app-state-->', () => stateScript(rendered.state));

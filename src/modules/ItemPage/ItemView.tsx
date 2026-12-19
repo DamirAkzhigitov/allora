@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { Link, useParams } from 'react-router';
 import { categories } from '../Home/categories.ts';
 import { loadItem, type AppDispatch, type RootState } from '../../store.ts';
+import { findDealUrl } from './findDeal.ts';
 
 function formatSpec(value: unknown) {
     if (Array.isArray(value)) return value.join(', ');
@@ -84,6 +85,17 @@ export function ItemView() {
                 {item.brand ? <p>{item.brand}</p> : null}
                 {item.detail ? <p>{item.detail}</p> : null}
             </header>
+            <p className="page-note">
+                Marketplace does not sell this product. Prices are indicative and may change.
+            </p>
+            <a
+                className="find-deal"
+                href={findDealUrl(item)}
+                target="_blank"
+                rel="noopener noreferrer"
+            >
+                Find deal
+            </a>
             {Object.keys(item.specs).length > 0 ? (
                 <ul className="page-list">
                     {Object.entries(item.specs).map(([key, value]) => (

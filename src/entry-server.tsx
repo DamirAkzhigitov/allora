@@ -4,6 +4,7 @@ import { Provider } from 'react-redux';
 import { StaticRouter } from 'react-router';
 import App from './App';
 import { categories } from './modules/Home/categories.ts';
+import { applyDocumentMeta, pageMeta } from './pageMeta.ts';
 import { loadCategoryItems, loadItem, makeStore } from './store';
 
 function catalogRoute(url: string) {
@@ -21,6 +22,8 @@ function catalogRoute(url: string) {
     }
     return null;
 }
+
+export { applyDocumentMeta };
 
 export async function render(url: string) {
     const store = makeStore();
@@ -41,5 +44,8 @@ export async function render(url: string) {
         </Provider>
     );
 
-    return { html, state: store.getState() };
+    const state = store.getState();
+    const meta = pageMeta(url, state.catalog.item?.title);
+
+    return { html, state, title: meta.title, description: meta.description };
 }

@@ -12,7 +12,12 @@ const isProd = process.env.NODE_ENV === 'production';
 const root = import.meta.dirname;
 const clientDist = path.resolve(root, 'dist/client');
 
-type RenderResult = { html: string; state: unknown };
+type RenderResult = { html: string; state: unknown; title: string; description: string };
+
+type RenderModule = {
+    render: (url: string) => RenderResult | Promise<RenderResult>;
+    applyDocumentMeta: (template: string, title: string, description: string) => string;
+};
 
 function stateScript(state: unknown) {
     const json = JSON.stringify(state).replace(/</g, '\\u003c');
@@ -63,20 +68,22 @@ async function start() {
     app.use('*all', async (req: Request, res: Response, next: NextFunction) => {
         try {
             let template: string;
-            let render: (url: string) => RenderResult | Promise<RenderResult>;
+            let render: RenderModule['render'];
+            let applyDocumentMeta: RenderModule['applyDocumentMeta'];
 
             if (isProd) {
                 template = fs.readFileSync(path.resolve(clientDist, 'index.html'), 'utf-8');
-                ({ render } = await import('./dist/server/entry-server.js'));
+                ({ render, applyDocumentMeta } = await import('./dist/server/entry-server.js'));
             } else {
                 template = fs.readFileSync(path.resolve(root, 'index.html'), 'utf-8');
                 template = await vite!.transformIndexHtml(req.originalUrl, template);
-                ({ render } = await vite!.ssrLoadModule('/src/entry-server.tsx'));
+                ({ render, applyDocumentMeta } =
+                    await vite!.ssrLoadModule('/src/entry-server.tsx'));
             }
 
             const rendered = await render(req.originalUrl);
             const css = !isProd && vite ? await devCss(vite) : '';
-            const page = template
+            const page = applyDocumentMeta(template, rendered.title, rendered.description)
                 .replace('<!--app-css-->', () => css)
                 .replace('<!--app-html-->', () => rendered.html)
                 .replace('<!--app-state-->', () => stateScript(rendered.state));
