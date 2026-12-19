@@ -1,8 +1,7 @@
-import { useEffect } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
 import { Link, useParams } from 'react-router';
+import { isNotFoundError } from '../../api/catalog.ts';
+import { useGetItemQuery } from '../../api/catalogApi.ts';
 import { categories } from '../Home/categories.ts';
-import { loadItem, type AppDispatch, type RootState } from '../../store.ts';
 import { findDealUrl } from './findDeal.ts';
 
 function formatSpec(value: unknown) {
@@ -14,34 +13,13 @@ function formatSpec(value: unknown) {
 export function ItemView() {
     const { categoryId = '', itemId = '' } = useParams();
     const category = categories.find((entry) => entry.id === categoryId);
-    const dispatch = useDispatch<AppDispatch>();
-    const catalog = useSelector((state: RootState) => state.catalog);
-    const requestKey = `${categoryId}/${itemId}`;
-    const listReady = Boolean(
-        category && catalog.categoryId === category.id && catalog.itemsStatus === 'ready'
-    );
-    const missingFromList = listReady && catalog.items.every((entry) => entry.id !== itemId);
-    const status = missingFromList
-        ? 'missing'
-        : catalog.itemKey === requestKey
-          ? catalog.itemStatus
-          : 'idle';
-    const item =
-        catalog.itemKey === requestKey && catalog.itemStatus === 'ready' ? catalog.item : null;
-
-    useEffect(() => {
-        if (!category || missingFromList) return;
-        if (catalog.itemKey === requestKey && catalog.itemStatus !== 'idle') return;
-        void dispatch(loadItem({ categoryId: category.id, itemId }));
-    }, [
-        category,
-        missingFromList,
-        catalog.itemKey,
-        catalog.itemStatus,
-        requestKey,
-        itemId,
-        dispatch
-    ]);
+    const {
+        data: item,
+        error,
+        isError,
+        isLoading,
+        isUninitialized
+    } = useGetItemQuery({ categoryId: category?.id ?? '', itemId }, { skip: !category });
 
     if (!category) {
         return (
@@ -57,12 +35,13 @@ export function ItemView() {
     }
 
     if (!item) {
-        const message =
-            status === 'error'
-                ? 'Item could not be loaded.'
-                : status === 'loading' || status === 'idle'
-                  ? 'Loading item…'
-                  : 'Item not found.';
+        const message = isError
+            ? isNotFoundError(error)
+                ? 'Item not found.'
+                : 'Item could not be loaded.'
+            : isLoading || isUninitialized
+              ? 'Loading item…'
+              : 'Item not found.';
         return (
             <main className="page">
                 <p className="page-missing">{message}</p>

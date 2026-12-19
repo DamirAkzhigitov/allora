@@ -1,4 +1,5 @@
 import { makeStore, type RootState } from './store.ts';
+import { setupListeners } from '@reduxjs/toolkit/query';
 import { hydrateRoot } from 'react-dom/client';
 import { Provider } from 'react-redux';
 import { BrowserRouter } from 'react-router';
@@ -14,6 +15,8 @@ declare global {
 }
 
 const store = makeStore(window.__PRELOADED_STATE__);
+
+setupListeners(store.dispatch);
 
 delete window.__PRELOADED_STATE__;
 

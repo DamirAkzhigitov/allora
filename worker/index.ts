@@ -1,7 +1,12 @@
+import { setCatalogFetch } from '../src/api/catalog.ts';
 import { applyDocumentMeta, render } from '../src/entry-server';
 
 type Assets = {
     fetch(input: Request | URL): Promise<Response>;
+};
+
+type Catalog = {
+    fetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response>;
 };
 
 function stateScript(state: unknown) {
@@ -10,7 +15,8 @@ function stateScript(state: unknown) {
 }
 
 export default {
-    async fetch(request: Request, env: { ASSETS: Assets }) {
+    async fetch(request: Request, env: { ASSETS: Assets; CATALOG: Catalog }) {
+        setCatalogFetch((input, init) => env.CATALOG.fetch(input, init));
         const url = new URL(request.url);
         const templateResponse = await env.ASSETS.fetch(new URL('/index.html', url));
         if (!templateResponse.ok) {

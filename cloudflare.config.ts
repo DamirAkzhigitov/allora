@@ -20,7 +20,8 @@ export default defineConfig({
             ]
         },
         env: {
-            ASSETS: bindings.assets()
+            ASSETS: bindings.assets(),
+            CATALOG: bindings.worker({ worker: 'allora-backend' })
         }
     }
 });
