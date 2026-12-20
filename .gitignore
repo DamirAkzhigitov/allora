@@ -11,6 +11,11 @@ node_modules
 dist
 dist-ssr
 *.local
+.env
+.cloudflare/
+.wrangler
+.dev.vars*
+size-log.json
 
 # Editor directories and files
 .vscode/*
