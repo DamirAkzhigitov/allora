@@ -1,4 +1,4 @@
 allowBuilds:
-  esbuild: true
-  sharp: true
   workerd: true
+minimumReleaseAgeExclude:
+  - react-redux@9.3.2
