@@ -1,6 +1,0 @@
-dist
-dist-ssr
-pnpm-lock.yaml
-.cloudflare
-.wrangler
-size-log.json
