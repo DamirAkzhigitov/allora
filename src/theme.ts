@@ -1,26 +1,28 @@
-type Theme = 'light' | 'dark';
+type Theme = 'light' | 'dark'
 
-const storageKey = 'theme';
+const storageKey = 'theme'
 
 function currentTheme(): Theme {
-    const theme = document.documentElement.dataset.theme;
-    if (theme === 'light' || theme === 'dark') return theme;
-    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  const theme = document.documentElement.dataset.theme
+  if (theme === 'light' || theme === 'dark') return theme
+  return window.matchMedia('(prefers-color-scheme: dark)').matches
+    ? 'dark'
+    : 'light'
 }
 
 function applyTheme(theme: Theme) {
-    document.documentElement.dataset.theme = theme;
-    const themeColor = document.querySelector('meta[name="theme-color"]');
-    if (themeColor) {
-        themeColor.setAttribute('content', theme === 'dark' ? '#16171d' : '#ffffff');
-    }
-    try {
-        localStorage.setItem(storageKey, theme);
-    } catch {
-        // Ignore quota or private-mode failures; the page theme still updates.
-    }
+  document.documentElement.dataset.theme = theme
+  const themeColor = document.querySelector('meta[name="theme-color"]')
+  if (themeColor) {
+    themeColor.setAttribute('content', theme === 'dark' ? '#16171d' : '#ffffff')
+  }
+  try {
+    localStorage.setItem(storageKey, theme)
+  } catch {
+    // Ignore quota or private-mode failures; the page theme still updates.
+  }
 }
 
 export function toggleTheme() {
-    applyTheme(currentTheme() === 'dark' ? 'light' : 'dark');
+  applyTheme(currentTheme() === 'dark' ? 'light' : 'dark')
 }

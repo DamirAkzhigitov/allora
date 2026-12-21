@@ -1,45 +1,34 @@
 :root {
-    --text: #6b6375;
-    --text-h: #08060d;
-    --bg: #fff;
-    --border: #e5e4e7;
-    --code-bg: #f4f3ec;
-    --accent: #aa3bff;
+  --text: #6b6375;
+  --text-h: #08060d;
+  --bg: #fff;
+  --border: #e5e4e7;
+  --code-bg: #f4f3ec;
+  --accent: #aa3bff;
 
-    --space-1: 4px;
-    --space-2: 8px;
-    --space-3: 12px;
-    --space-4: 16px;
-    --space-5: 24px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
 
-    --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
+  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
 
-    font: 18px/145% var(--sans);
-    letter-spacing: 0.18px;
-    color-scheme: light;
-    font-synthesis: none;
-    text-rendering: optimizeLegibility;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
+  font: 18px/145% var(--sans);
+  letter-spacing: 0.18px;
+  color-scheme: light;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 
-    @media (max-width: 1024px) {
-        font-size: 16px;
-    }
+  @media (max-width: 1024px) {
+    font-size: 16px;
+  }
 }
 
 @media (prefers-color-scheme: dark) {
-    :root:not([data-theme='light']) {
-        --text: #9ca3af;
-        --text-h: #f3f4f6;
-        --bg: #16171d;
-        --border: #2e303a;
-        --code-bg: #1f2028;
-        --accent: #c084fc;
-        color-scheme: dark;
-    }
-}
-
-:root[data-theme='dark'] {
+  :root:not([data-theme='light']) {
     --text: #9ca3af;
     --text-h: #f3f4f6;
     --bg: #16171d;
@@ -47,169 +36,180 @@
     --code-bg: #1f2028;
     --accent: #c084fc;
     color-scheme: dark;
+  }
+}
+
+:root[data-theme='dark'] {
+  --text: #9ca3af;
+  --text-h: #f3f4f6;
+  --bg: #16171d;
+  --border: #2e303a;
+  --code-bg: #1f2028;
+  --accent: #c084fc;
+  color-scheme: dark;
 }
 
 .theme-toggle {
-    flex-shrink: 0;
-    margin: 0;
-    padding: var(--space-2) var(--space-3);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    background: var(--code-bg);
-    color: var(--text-h);
-    font: inherit;
-    cursor: pointer;
+  flex-shrink: 0;
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--code-bg);
+  color: var(--text-h);
+  font: inherit;
+  cursor: pointer;
 }
 
 .theme-toggle-light {
-    display: none;
+  display: none;
 }
 
 :root[data-theme='dark'] .theme-toggle-dark {
-    display: none;
+  display: none;
 }
 
 :root[data-theme='dark'] .theme-toggle-light {
-    display: inline;
+  display: inline;
 }
 
 @media (prefers-color-scheme: dark) {
-    :root:not([data-theme='light']) .theme-toggle-dark {
-        display: none;
-    }
+  :root:not([data-theme='light']) .theme-toggle-dark {
+    display: none;
+  }
 
-    :root:not([data-theme='light']) .theme-toggle-light {
-        display: inline;
-    }
+  :root:not([data-theme='light']) .theme-toggle-light {
+    display: inline;
+  }
 }
 
 body {
-    margin: 0;
-    min-height: 100vh;
-    background: var(--bg);
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
 }
 
 #root {
-    min-height: 100vh;
+  min-height: 100vh;
 }
 
 .page {
-    max-width: 1100px;
-    margin: 0 auto;
-    padding: var(--space-5);
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: var(--space-5);
 }
 
 .page-back {
-    display: inline-block;
-    margin-bottom: var(--space-3);
-    color: var(--accent);
+  display: inline-block;
+  margin-bottom: var(--space-3);
+  color: var(--accent);
 }
 
 .page-header {
-    margin-bottom: var(--space-4);
+  margin-bottom: var(--space-4);
 }
 
 .page-header h1 {
-    margin: 0;
-    font-size: 1.5rem;
-    color: var(--text-h);
+  margin: 0;
+  font-size: 1.5rem;
+  color: var(--text-h);
 }
 
 .page-header p,
 .page-missing {
-    margin: var(--space-1) 0 0;
-    color: var(--text);
+  margin: var(--space-1) 0 0;
+  color: var(--text);
 }
 
 .page-list {
-    margin: 0;
-    padding: 0;
-    list-style: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .page-list li + li {
-    margin-top: var(--space-3);
+  margin-top: var(--space-3);
 }
 
 .page-list a {
-    display: block;
-    padding: var(--space-3) var(--space-4);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    background: var(--code-bg);
-    color: inherit;
-    text-decoration: none;
+  display: block;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--code-bg);
+  color: inherit;
+  text-decoration: none;
 }
 
 .page-list h2 {
-    margin: 0;
-    font-size: 1.15rem;
-    color: var(--text-h);
+  margin: 0;
+  font-size: 1.15rem;
+  color: var(--text-h);
 }
 
 .page-list p {
-    margin: var(--space-1) 0 0;
-    font-size: 0.9rem;
-    color: var(--text);
+  margin: var(--space-1) 0 0;
+  font-size: 0.9rem;
+  color: var(--text);
 }
 
 .page-pager {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-3);
-    margin-top: var(--space-4);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
 }
 
 .page-pager p {
-    margin: 0;
-    color: var(--text);
+  margin: 0;
+  color: var(--text);
 }
 
 .page-pager button {
-    margin: 0;
-    padding: var(--space-2) var(--space-3);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    background: var(--code-bg);
-    color: var(--text-h);
-    font: inherit;
-    cursor: pointer;
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--code-bg);
+  color: var(--text-h);
+  font: inherit;
+  cursor: pointer;
 }
 
 .page-pager button:disabled {
-    cursor: default;
-    opacity: 0.5;
+  cursor: default;
+  opacity: 0.5;
 }
 
 .page-steps {
-    margin: 0 0 var(--space-4);
-    padding: 0;
-    list-style: none;
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  list-style: none;
 }
 
 .page-steps li + li {
-    margin-top: var(--space-3);
+  margin-top: var(--space-3);
 }
 
 .page-steps h2 {
-    margin: 0;
-    font-size: 1.15rem;
-    color: var(--text-h);
+  margin: 0;
+  font-size: 1.15rem;
+  color: var(--text-h);
 }
 
 .page-steps p,
 .page > p {
-    margin: var(--space-1) 0 0;
-    color: var(--text);
+  margin: var(--space-1) 0 0;
+  color: var(--text);
 }
 
 .page > p + p {
-    margin-top: var(--space-3);
+  margin-top: var(--space-3);
 }
 
 @media (max-width: 520px) {
-    .page {
-        padding: var(--space-4);
-    }
+  .page {
+    padding: var(--space-4);
+  }
 }
