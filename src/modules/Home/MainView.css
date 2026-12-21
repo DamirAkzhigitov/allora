@@ -4,68 +4,10 @@
     padding: var(--space-5);
 }
 
-.home-intro {
-    margin-bottom: var(--space-5);
-}
-
-.home-intro h1 {
-    margin: 0;
-    font-size: 1.5rem;
-    color: var(--text-h);
-}
-
-.home-intro p {
-    margin: var(--space-2) 0 0;
-    color: var(--text);
-}
-
-.home-how {
-    margin-bottom: var(--space-5);
-}
-
-.home-how h2,
 .home-categories h2 {
     margin: 0 0 var(--space-3);
     font-size: 1.15rem;
     color: var(--text-h);
-}
-
-.home-how-list {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-3);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-.home-how-list li {
-    padding: var(--space-4);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    background: var(--code-bg);
-}
-
-.home-how-list h3 {
-    margin: 0;
-    font-size: 1rem;
-    color: var(--text-h);
-}
-
-.home-how-list p {
-    margin: var(--space-1) 0 0;
-    font-size: 0.9rem;
-    color: var(--text);
-}
-
-.home-how-more {
-    color: var(--accent);
-}
-
-@media (max-width: 800px) {
-    .home-how-list {
-        grid-template-columns: 1fr;
-    }
 }
 
 .home-gallery {

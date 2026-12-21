@@ -4,12 +4,25 @@ Marketplace storefront.
 
 ## Local
 
+Start the backend first (`npm run dev` in `../backend`), then:
+
 ```bash
 pnpm install
 pnpm run dev
 ```
 
-The Express server listens on http://localhost:5173. Point `VITE_API_URL` at the catalog API. For local backend work use `http://127.0.0.1:8787`.
+The app runs in the Cloudflare Vite dev server on http://localhost:5173. Server rendering reads the catalog from the local `allora-backend-dev` Worker. The two find each other through `CLOUDFLARE_DEV_REGISTRY_PATH`, which both `dev` scripts set to `../.dev-registry`, so keep `frontend/` and `backend/` side by side.
+
+Requests made in the browser go to `VITE_API_URL`, or to https://api-dev.agoralane.com when it is not set. To use the local backend there too, copy `.env.example` to `.env`.
+
+`pnpm run preview:cf` builds the app and serves the result locally. It needs the backend as well.
+
+## Checks
+
+```bash
+pnpm run typecheck
+pnpm run lint
+```
 
 ## Deploy
 

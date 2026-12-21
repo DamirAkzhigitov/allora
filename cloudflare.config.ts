@@ -13,6 +13,10 @@ export default defineConfig(({ mode }) => {
                     runWorkerFirst: [
                         '/*',
                         '!/assets/*',
+                        // Files served by the Vite dev server
+                        '!/@*',
+                        '!/src/*',
+                        '!/node_modules/*',
                         '!/favicon.ico',
                         '!/favicon-16x16.png',
                         '!/favicon-32x32.png',

@@ -26,7 +26,6 @@ export default {
         const template = await templateResponse.text();
         const rendered = await render(url.pathname + url.search);
         const page = applyDocumentMeta(template, rendered.title, rendered.description)
-            .replace('<!--app-css-->', '')
             .replace('<!--app-html-->', () => rendered.html)
             .replace('<!--app-state-->', () => stateScript(rendered.state));
 

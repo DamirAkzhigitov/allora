@@ -1,14 +1,14 @@
-export type Theme = 'light' | 'dark';
+type Theme = 'light' | 'dark';
 
 const storageKey = 'theme';
 
-export function currentTheme(): Theme {
+function currentTheme(): Theme {
     const theme = document.documentElement.dataset.theme;
     if (theme === 'light' || theme === 'dark') return theme;
     return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 
-export function applyTheme(theme: Theme) {
+function applyTheme(theme: Theme) {
     document.documentElement.dataset.theme = theme;
     const themeColor = document.querySelector('meta[name="theme-color"]');
     if (themeColor) {

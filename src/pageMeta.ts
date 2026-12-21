@@ -1,6 +1,6 @@
 import { categories } from './modules/Home/categories.ts';
 
-export type PageMeta = {
+type PageMeta = {
     title: string;
     description: string;
 };
@@ -87,7 +87,7 @@ export function pageMeta(pathname: string, itemTitle?: string | null): PageMeta 
     };
 }
 
-export function escapeHtml(value: string) {
+function escapeHtml(value: string) {
     return value
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')

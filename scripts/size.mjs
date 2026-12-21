@@ -14,11 +14,11 @@ const groups = {
 };
 
 const arg = process.argv[2];
-const rel = arg ?? (existsSync(path.join(root, 'dist/client')) ? 'dist/client' : cloudflareAssets);
+const rel = arg ?? cloudflareAssets;
 const dir = path.resolve(root, rel);
 
 if (!existsSync(dir)) {
-    console.error(`No build output at ${rel}. Run pnpm run build or pnpm run build:cf first.`);
+    console.error(`No build output at ${rel}. Run pnpm run build:cf first.`);
     process.exit(1);
 }
 

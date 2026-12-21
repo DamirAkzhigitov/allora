@@ -171,7 +171,7 @@ function FilterSection({
                 <span>{title}</span>
                 <Chevron open={open} />
             </button>
-            {open ? <div className="category-filter-body">{children}</div> : null}
+            {open ? <div>{children}</div> : null}
         </section>
     );
 }
@@ -628,7 +628,7 @@ export function CategoryView() {
                         <p className="page-missing">Filters could not be loaded.</p>
                     ) : null}
                 </aside>
-                <section className="category-results">
+                <section>
                     <div className="category-toolbar">
                         <div className="category-sort" role="group" aria-label="Sort products">
                             <span className="category-sort-label">Sort by:</span>

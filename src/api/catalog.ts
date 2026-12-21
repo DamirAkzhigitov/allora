@@ -1,4 +1,4 @@
-export type Offer = {
+type Offer = {
     price: string;
     currency: string;
     available: boolean;

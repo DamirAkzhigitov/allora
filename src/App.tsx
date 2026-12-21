@@ -1,4 +1,3 @@
-import './App.css';
 import './layout/SiteLayout.css';
 import { Route, Routes } from 'react-router';
 import { DocumentMeta } from './layout/DocumentMeta.tsx';
