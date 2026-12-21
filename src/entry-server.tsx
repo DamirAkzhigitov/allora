@@ -1,10 +1,13 @@
 import './index.css'
 import { renderToString } from 'react-dom/server'
+import { I18nextProvider } from 'react-i18next'
 import { Provider } from 'react-redux'
 import { StaticRouter } from 'react-router'
 import App from './App'
 import { categoryItemsArg } from './api/catalog.ts'
 import { catalogApi } from './api/catalogApi.ts'
+import { createI18n } from './i18n/index.ts'
+import { localeBasename, localeFromPath, stripLocale } from './i18n/locale.ts'
 import { categories } from './modules/Home/categories.ts'
 import { applyDocumentMeta, pageMeta } from './pageMeta.ts'
 import { makeStore } from './store'
@@ -34,7 +37,10 @@ export { applyDocumentMeta }
 
 export async function render(url: string) {
   const store = makeStore()
-  const route = catalogRoute(url)
+  const locale = localeFromPath(url)
+  const i18n = await createI18n(locale)
+  const localUrl = stripLocale(url, locale)
+  const route = catalogRoute(localUrl)
   const category = route
     ? categories.find((entry) => entry.id === route.categoryId)
     : undefined
@@ -61,9 +67,11 @@ export async function render(url: string) {
 
   const html = renderToString(
     <Provider store={store}>
-      <StaticRouter location={url}>
-        <App />
-      </StaticRouter>
+      <I18nextProvider i18n={i18n}>
+        <StaticRouter basename={localeBasename(locale)} location={url}>
+          <App />
+        </StaticRouter>
+      </I18nextProvider>
     </Provider>
   )
 
@@ -75,7 +83,13 @@ export async function render(url: string) {
           itemId: route.itemId
         })(state).data?.title
       : undefined
-  const meta = pageMeta(url, itemTitle)
+  const meta = pageMeta(localUrl, itemTitle)
 
-  return { html, state, title: meta.title, description: meta.description }
+  return {
+    html,
+    state,
+    locale,
+    title: meta.title,
+    description: meta.description
+  }
 }

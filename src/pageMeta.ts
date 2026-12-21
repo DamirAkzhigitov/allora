@@ -100,10 +100,12 @@ function escapeHtml(value: string) {
 
 export function applyDocumentMeta(
   template: string,
+  lang: string,
   title: string,
   description: string
 ) {
   return template
+    .replace('<!--app-lang-->', () => escapeHtml(lang))
     .replace('<!--app-title-->', () => escapeHtml(title))
     .replace('<!--app-description-->', () => escapeHtml(description))
 }

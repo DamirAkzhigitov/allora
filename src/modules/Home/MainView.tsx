@@ -1,14 +1,16 @@
 import './MainView.css'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { categories } from './categories.ts'
 
 export function MainView() {
+  const { t } = useTranslation()
   const lcpCategoryId = categories.find((category) => category.image)?.id
 
   return (
     <main className="home">
       <section id="categories" className="home-categories">
-        <h2>Browse by category</h2>
+        <h2>{t('home.browseByCategory')}</h2>
         <ul className="home-gallery">
           {categories.map((category) => (
             <li

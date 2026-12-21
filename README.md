@@ -17,6 +17,19 @@ Requests made in the browser go to `VITE_API_URL`, or to https://api-dev.agorala
 
 `pnpm run preview:cf` builds the app and serves the result locally. It needs the backend as well.
 
+## Translations
+
+The UI uses `i18next` with `react-i18next`. Messages live in `src/i18n/locales/<locale>.json`. English is the default and the fallback for missing keys, and `en.json` types the keys passed to `t()`.
+
+The locale comes from the URL: English has no prefix, Greek is under `/el`. Router links keep the prefix.
+
+```tsx
+const { t } = useTranslation()
+return <h2>{t('home.browseByCategory')}</h2>
+```
+
+To add a locale, add it to `locales` in `src/i18n/locale.ts`, create its JSON file, and register the file in `messageLoaders` in `src/i18n/index.ts`.
+
 ## Checks
 
 ```bash

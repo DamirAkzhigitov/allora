@@ -27,6 +27,7 @@ export default {
     const rendered = await render(url.pathname + url.search)
     const page = applyDocumentMeta(
       template,
+      rendered.locale,
       rendered.title,
       rendered.description
     )
