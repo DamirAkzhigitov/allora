@@ -20,9 +20,12 @@ Requests made in the browser go to `VITE_API_URL`, or to https://api-dev.agorala
 ## Checks
 
 ```bash
-pnpm run typecheck
-pnpm run lint
+pnpm run check
 ```
+
+This runs the formatting, lint and type checks. Lint warnings count as errors. `pnpm run format` fixes formatting.
+
+`pnpm install` sets up a git hook that runs the same command before each commit.
 
 ## Deploy
 

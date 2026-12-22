@@ -3,7 +3,12 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "packageManager": "pnpm@12.9.1",
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
+    "prepare": "husky",
     "dev": "CLOUDFLARE_DEV_REGISTRY_PATH=../.dev-registry vite --mode development",
     "typecheck": "tsc -b",
     "build:cf": "vite build --mode development && node scripts/size.mjs .cloudflare/output/v1/workers/default/assets",
@@ -11,7 +16,8 @@
     "preview:cf": "vite build --mode development && CLOUDFLARE_DEV_REGISTRY_PATH=../.dev-registry vite preview --host 127.0.0.1 --port 5173 --mode development",
     "deploy": "cf deploy",
     "deploy:dev": "VITE_API_URL=https://api-dev.agoralane.com cf deploy --mode development",
-    "lint": "eslint .",
+    "check": "pnpm run format:check && pnpm run lint && pnpm run typecheck",
+    "lint": "eslint . --max-warnings 0",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
@@ -35,6 +41,7 @@
     "eslint-plugin-react-hooks": "7.1.1",
     "eslint-plugin-react-refresh": "0.5.8",
     "globals": "17.15.0",
+    "husky": "9.1.7",
     "prettier": "3.10.3",
     "typescript": "6.0.3",
     "typescript-eslint": "8.75.0",
