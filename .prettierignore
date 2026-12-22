@@ -3,3 +3,5 @@ pnpm-lock.yaml
 .wrangler
 size-log.json
 coverage
+playwright-report
+test-results

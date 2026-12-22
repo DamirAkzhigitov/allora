@@ -41,7 +41,20 @@ This runs the same tests and fails when coverage drops below 80% of lines, state
 
 `pnpm install` sets up two git hooks: `pnpm run check` runs before each commit and `pnpm run test` before each push.
 
-GitHub runs `pnpm run check`, the tests with coverage and both builds on every pull request, see `.github/workflows/ci.yml`. The `ci` job passes only when all other jobs pass, so add new jobs to its `needs` list.
+GitHub runs `pnpm run check`, the tests with coverage, both builds and the end-to-end tests on every pull request, see `.github/workflows/ci.yml`. The `ci` job passes only when all other jobs pass, so add new jobs to its `needs` list.
+
+## End-to-end tests
+
+```bash
+pnpm exec playwright install --only-shell chromium # once
+pnpm run test:e2e
+```
+
+This builds the app, serves it with `vite preview` and opens it in Chromium. The backend is not needed: `e2e/stub` is a small local catalog with made-up products, used by both server rendering and the browser. A test fails if the page logs an error or calls any other host.
+
+The tests use ports 4273 and 4287, so a running dev server can stay open. They replace the build in `.cloudflare/output`. After a failure, `pnpm exec playwright show-report` opens the report with traces.
+
+They run on pull requests, not in the git hooks.
 
 ## Deploy
 

@@ -6,7 +6,12 @@ import tseslint from 'typescript-eslint'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['.cloudflare', 'coverage']),
+  globalIgnores([
+    '.cloudflare',
+    'coverage',
+    'playwright-report',
+    'test-results'
+  ]),
   {
     files: ['**/*.{js,mjs}'],
     extends: [js.configs.recommended],
