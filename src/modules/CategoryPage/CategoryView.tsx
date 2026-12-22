@@ -143,12 +143,6 @@ function selectedValues(
     .filter(Boolean)
 }
 
-function attributeOwner(filters: FiltersResponse | undefined, key: string) {
-  return filters?.subcategories.find((group) =>
-    group.attributes.some((attribute) => attribute.key === key)
-  )?.id
-}
-
 const specIcons: Record<string, Icon> = {
   brightness_lumens: IconSun,
   resolution: IconDeviceDesktop,
@@ -260,6 +254,7 @@ function RangeFilter({
 
 function AttributeFilter({
   attribute,
+  label,
   specs,
   open,
   onToggle,
@@ -267,6 +262,7 @@ function AttributeFilter({
   onRange
 }: {
   attribute: Attribute
+  label: string
   specs: Record<string, string> | undefined
   open: boolean
   onToggle: () => void
@@ -275,9 +271,7 @@ function AttributeFilter({
 }) {
   if (!attribute.filterable) return null
 
-  const title = attribute.unit
-    ? `${attribute.label}, ${attribute.unit}`
-    : attribute.label
+  const title = attribute.unit ? `${label}, ${attribute.unit}` : label
 
   if (attribute.type === 'integer' || attribute.type === 'decimal') {
     return (
@@ -492,8 +486,19 @@ export function CategoryView() {
   const sortableAttributes = filterGroups.flatMap((group) =>
     group.attributes
       .filter((attribute) => attribute.sortable)
-      .map((attribute) => ({ ...attribute, subcategoryId: group.id }))
+      .map((attribute) => ({
+        key: attribute.key,
+        label: attributeLabel(group, attribute),
+        subcategoryId: group.id
+      }))
   )
+
+  function attributeLabel(group: FilterGroup, attribute: Attribute) {
+    return selectedSubcategory
+      ? attribute.label
+      : `${group.title}: ${attribute.label}`
+  }
+
   function sectionOpen(id: string) {
     return !closedSections[id]
   }
@@ -515,7 +520,12 @@ export function CategoryView() {
       !('specs' in patch)
     if (subcategoryChanged) {
       delete next.specs
-      if (next.sort && next.sort !== 'price' && next.sort !== '-price')
+      if (
+        !('sort' in patch) &&
+        next.sort &&
+        next.sort !== 'price' &&
+        next.sort !== '-price'
+      )
         delete next.sort
     }
     if (!next.subcategory) {
@@ -531,22 +541,25 @@ export function CategoryView() {
     window.scrollTo(0, 0)
   }
 
-  function setSpec(key: string, value: string) {
+  function setSpec(subcategory: string, key: string, value: string) {
     const specs = { ...(query.specs ?? {}) }
     if (value) specs[key] = value
     else delete specs[key]
-    const owner = query.subcategory ?? attributeOwner(filters, key)
-    updateQuery({ specs, subcategory: owner })
+    updateQuery({ specs, subcategory })
   }
 
-  function setRange(key: string, min: string, max: string) {
+  function setRange(
+    subcategory: string,
+    key: string,
+    min: string,
+    max: string
+  ) {
     const specs = { ...(query.specs ?? {}) }
     if (min) specs[`${key}_min`] = min
     else delete specs[`${key}_min`]
     if (max) specs[`${key}_max`] = max
     else delete specs[`${key}_max`]
-    const owner = query.subcategory ?? attributeOwner(filters, key)
-    updateQuery({ specs, subcategory: owner })
+    updateQuery({ specs, subcategory })
   }
 
   function resetFilters() {
@@ -571,15 +584,31 @@ export function CategoryView() {
   }
 
   const sortOptions = [
-    { value: 'price', label: 'Price: Low to High' },
-    { value: '-price', label: 'Price: High to Low' },
+    { id: 'price', value: 'price', label: 'Price: Low to High' },
+    { id: '-price', value: '-price', label: 'Price: High to Low' },
     ...sortableAttributes.map((attribute) => ({
+      id: `${attribute.subcategoryId}:${attribute.key}`,
       value: attribute.key,
       label: attribute.label,
       subcategoryId: attribute.subcategoryId
     })),
-    { value: '', label: 'Name' }
+    { id: 'name', value: '', label: 'Name' }
   ]
+
+  const availableNow = (
+    <>
+      <input
+        type="checkbox"
+        checked={query.available === 'true'}
+        onChange={() =>
+          updateQuery({
+            available: query.available === 'true' ? undefined : 'true'
+          })
+        }
+      />
+      Available now
+    </>
+  )
 
   return (
     <main className="page category-page">
@@ -648,51 +677,30 @@ export function CategoryView() {
               ))}
             </ul>
           </FilterSection>
-          {filterGroups.map((group) => (
+          {selectedSubcategory ? (
             <FilterSection
-              key={group.id}
-              title={group.title}
-              open={sectionOpen(group.id)}
-              onToggle={() => toggleSection(group.id)}
+              title={selectedSubcategory.title}
+              open={sectionOpen(selectedSubcategory.id)}
+              onToggle={() => toggleSection(selectedSubcategory.id)}
             >
-              <label className="category-check">
-                <input
-                  type="checkbox"
-                  checked={query.available === 'true'}
-                  onChange={() =>
-                    updateQuery({
-                      available: query.available === 'true' ? undefined : 'true'
-                    })
-                  }
-                />
-                Available now
-              </label>
+              <label className="category-check">{availableNow}</label>
             </FilterSection>
-          ))}
-          {filterGroups.length === 0 ? (
+          ) : (
             <label className="category-check category-available">
-              <input
-                type="checkbox"
-                checked={query.available === 'true'}
-                onChange={() =>
-                  updateQuery({
-                    available: query.available === 'true' ? undefined : 'true'
-                  })
-                }
-              />
-              Available now
+              {availableNow}
             </label>
-          ) : null}
+          )}
           {filterGroups.flatMap((group) =>
             group.attributes.map((attribute) => (
               <AttributeFilter
                 key={`${group.id}-${attribute.key}`}
                 attribute={attribute}
+                label={attributeLabel(group, attribute)}
                 specs={query.specs}
-                open={sectionOpen(attribute.key)}
-                onToggle={() => toggleSection(attribute.key)}
-                onChange={setSpec}
-                onRange={setRange}
+                open={sectionOpen(`${group.id}-${attribute.key}`)}
+                onToggle={() => toggleSection(`${group.id}-${attribute.key}`)}
+                onChange={(key, value) => setSpec(group.id, key, value)}
+                onRange={(key, min, max) => setRange(group.id, key, min, max)}
               />
             ))
           )}
@@ -716,7 +724,7 @@ export function CategoryView() {
                       query.sort === `-${option.value}`
                 return (
                   <button
-                    key={option.label}
+                    key={option.id}
                     type="button"
                     className={active ? 'is-active' : undefined}
                     aria-pressed={active}
@@ -725,12 +733,7 @@ export function CategoryView() {
                         updateQuery({ sort: undefined })
                         return
                       }
-                      if (
-                        option.value !== 'price' &&
-                        option.value !== '-price' &&
-                        !query.subcategory &&
-                        'subcategoryId' in option
-                      ) {
+                      if ('subcategoryId' in option) {
                         updateQuery({
                           sort: option.value,
                           subcategory: option.subcategoryId

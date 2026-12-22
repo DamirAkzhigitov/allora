@@ -100,7 +100,8 @@
 }
 
 .category-filter-section + .category-filter-section,
-.category-available {
+.category-available,
+.category-available + .category-filter-section {
   margin-top: 18px;
 }
 
@@ -189,7 +190,6 @@
 
 .category-toolbar {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
@@ -230,6 +230,7 @@
 }
 
 .category-view {
+  flex-shrink: 0;
   gap: 8px;
 }
 
