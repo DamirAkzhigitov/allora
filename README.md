@@ -27,6 +27,8 @@ This runs the formatting, lint and type checks. Lint warnings count as errors. `
 
 `pnpm install` sets up a git hook that runs the same command before each commit.
 
+GitHub runs these checks and both builds on every pull request, see `.github/workflows/ci.yml`. The `ci` job passes only when all other jobs pass, so add new jobs to its `needs` list.
+
 ## Deploy
 
 Production publishes the coming-soon page to https://agoralane.com/:
