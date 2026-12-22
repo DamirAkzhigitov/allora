@@ -40,11 +40,27 @@ jobs:
       - uses: ./.github/actions/setup
       - run: pnpm exec vite build --mode ${{ matrix.mode }}
 
+  test:
+    name: Tests and coverage
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: pnpm run test:coverage
+      - name: Show coverage on the run page
+        if: always() && hashFiles('coverage/coverage-summary.json') != ''
+        run: |
+          jq -r '"| Coverage | % |", "| -- | -- |", (.total | "| Lines | \(.lines.pct) |", "| Statements | \(.statements.pct) |", "| Functions | \(.functions.pct) |", "| Branches | \(.branches.pct) |")' \
+            coverage/coverage-summary.json >> "$GITHUB_STEP_SUMMARY"
+
   # The only check the branch rules require. Add every new job to `needs`.
   ci:
     name: ci
     if: always()
-    needs: [check, build]
+    needs: [check, build, test]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

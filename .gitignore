@@ -14,6 +14,7 @@ node_modules
 .wrangler
 .dev.vars*
 size-log.json
+coverage
 
 # Editor directories and files
 .vscode/*
