@@ -1,6 +1,7 @@
-dist
-dist-ssr
 pnpm-lock.yaml
 .cloudflare
 .wrangler
 size-log.json
+coverage
+playwright-report
+test-results
