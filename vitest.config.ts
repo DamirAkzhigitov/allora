@@ -10,6 +10,14 @@ export default defineConfig({
     environment: 'node',
     restoreMocks: true,
     unstubEnvs: true,
-    unstubGlobals: true
+    unstubGlobals: true,
+    coverage: {
+      provider: 'v8',
+      // Files no test imports count too, as 0%
+      include: ['{src,worker}/**/*.{ts,tsx}'],
+      exclude: ['**/*.d.ts', '**/*.test.{ts,tsx}', 'src/test/**'],
+      reporter: ['text', 'html', 'json-summary'],
+      thresholds: { lines: 80, statements: 80, functions: 80, branches: 70 }
+    }
   }
 })
