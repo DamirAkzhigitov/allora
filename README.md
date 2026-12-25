@@ -29,7 +29,9 @@ This runs the formatting, lint and type checks. Lint warnings count as errors. `
 pnpm run test
 ```
 
-This runs the unit tests once with Vitest. They need no backend or network. `pnpm run test:watch` runs them again on every change. Test files sit next to the code they cover, for example `src/theme.test.ts`.
+This runs the unit and integration tests once with Vitest. They need no backend or network. `pnpm run test:watch` runs them again on every change. Test files sit next to the code they cover, for example `src/theme.test.ts`.
+
+Integration tests open whole pages, in the browser and on the server, with a fake catalog from `src/test/`. A request the real API would not accept fails the test.
 
 `pnpm install` sets up two git hooks: `pnpm run check` runs before each commit and `pnpm run test` before each push.
 
