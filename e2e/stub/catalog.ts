@@ -1,0 +1,359 @@
+import type {
+  Attribute,
+  FiltersResponse,
+  Item,
+  ItemDetail,
+  ItemListResponse
+} from '../../src/api/catalog.ts'
+import { STUB_URL } from '../addresses.ts'
+
+type Subcategory = FiltersResponse['subcategories'][number]
+
+const PAGE_PARAMS = ['subcategory', 'sort', 'available', 'limit', 'offset']
+
+/** Every category except `tv` is empty. */
+const CATEGORY_IDS = [
+  'home-appliances',
+  'small-appliances',
+  'music',
+  'tv',
+  'pc',
+  'phones',
+  'climate',
+  'gaming',
+  'photo',
+  'smart-home'
+]
+
+const TV_SUBCATEGORIES: Subcategory[] = [
+  {
+    id: 'television',
+    title: 'Televisions',
+    detail: 'Made-up televisions',
+    attributes: [
+      {
+        key: 'screen_inches',
+        label: 'Screen size',
+        type: 'integer',
+        unit: 'in',
+        filterable: true,
+        sortable: true,
+        options: []
+      },
+      {
+        key: 'features',
+        label: 'Features',
+        type: 'multi_enum',
+        unit: '',
+        filterable: true,
+        sortable: false,
+        options: ['wifi', 'bluetooth', 'voice_control']
+      }
+    ]
+  },
+  {
+    id: 'projector',
+    title: 'Projectors',
+    detail: 'Made-up projectors',
+    attributes: [
+      {
+        key: 'brightness_lumens',
+        label: 'Brightness',
+        type: 'integer',
+        unit: 'lm',
+        filterable: true,
+        sortable: true,
+        options: []
+      },
+      {
+        key: 'resolution',
+        label: 'Resolution',
+        type: 'enum',
+        unit: '',
+        filterable: true,
+        sortable: false,
+        options: ['720p', '1080p', 'UHD 4K']
+      },
+      {
+        key: 'portable',
+        label: 'Portable',
+        type: 'boolean',
+        unit: '',
+        filterable: true,
+        sortable: false,
+        options: []
+      }
+    ]
+  }
+]
+
+function tvItem(
+  id: string,
+  fields: Pick<Item, 'subcategoryId' | 'title' | 'brand' | 'specs' | 'image'>,
+  prices: string[],
+  inStock: boolean
+): ItemDetail {
+  return {
+    ...fields,
+    id,
+    categoryId: 'tv',
+    detail: `${fields.title}, a made-up product for tests`,
+    available: inStock && prices.length > 0,
+    fromPrice: prices[0] ?? null,
+    fromCurrency: prices.length > 0 ? 'EUR' : null,
+    offers: prices.map((price) => ({
+      price,
+      currency: 'EUR',
+      available: inStock
+    }))
+  }
+}
+
+function numbered(count: number) {
+  return Array.from({ length: count }, (_, index) => index + 1)
+}
+
+function twoDigits(value: number) {
+  return String(value).padStart(2, '0')
+}
+
+/** 16 televisions: every 4th is out of stock, every 3rd has no Bluetooth. */
+const televisions = numbered(16).map((n) =>
+  tvItem(
+    `testvision-${twoDigits(n)}`,
+    {
+      subcategoryId: 'television',
+      title: `Testvision TV ${twoDigits(n)}`,
+      brand: 'Testvision',
+      image: `${STUB_URL}/images/television.svg`,
+      specs: {
+        screen_inches: 30 + n,
+        features: n % 3 === 0 ? ['wifi'] : ['wifi', 'bluetooth']
+      }
+    },
+    [`${200 + n * 10}.00`, `${220 + n * 10}.00`],
+    n % 4 !== 0
+  )
+)
+
+/** 10 projectors. The last one has no price and no brightness. */
+const projectors = numbered(10).map((n) =>
+  tvItem(
+    `mockbeam-${twoDigits(n)}`,
+    {
+      subcategoryId: 'projector',
+      title: `Mockbeam Projector ${twoDigits(n)}`,
+      brand: 'Mockbeam',
+      image: '',
+      specs: {
+        ...(n === 10 ? {} : { brightness_lumens: n * 500 }),
+        resolution: ['720p', '1080p', 'UHD 4K'][n % 3],
+        portable: n <= 4
+      }
+    },
+    n === 10 ? [] : [`${1000 - n * 50}.00`],
+    true
+  )
+)
+
+const TV_ITEMS = [...televisions, ...projectors]
+
+class BadRequest extends Error {}
+
+function compare(a: unknown, b: unknown) {
+  if (typeof a === 'number' && typeof b === 'number') return a - b
+  return String(a).localeCompare(String(b), 'en')
+}
+
+function numberParam(name: string, value: string) {
+  if (value.trim() === '' || !Number.isFinite(Number(value))) {
+    throw new BadRequest(`${name} must be a number.`)
+  }
+  return Number(value)
+}
+
+function integerParam(name: string, value: string, min: number, max: number) {
+  const number = numberParam(name, value)
+  if (!Number.isInteger(number) || number < min || number > max) {
+    throw new BadRequest(`${name} is out of range.`)
+  }
+  return number
+}
+
+function matchesSpec(
+  value: unknown,
+  attribute: Attribute,
+  suffix: string,
+  name: string,
+  raw: string[]
+) {
+  switch (attribute.type) {
+    case 'integer':
+    case 'decimal': {
+      const wanted = numberParam(name, raw[0])
+      if (typeof value !== 'number') return false
+      if (suffix === '_min') return value >= wanted
+      if (suffix === '_max') return value <= wanted
+      return value === wanted
+    }
+    case 'boolean':
+      if (raw[0] !== 'true' && raw[0] !== 'false') {
+        throw new BadRequest(`${name} must be true or false.`)
+      }
+      return value === (raw[0] === 'true')
+    case 'enum':
+    case 'multi_enum': {
+      const wanted =
+        attribute.type === 'enum'
+          ? raw
+          : raw.flatMap((entry) => entry.split(','))
+      if (wanted.some((entry) => !attribute.options.includes(entry))) {
+        throw new BadRequest(`${name} has an unknown option.`)
+      }
+      const present = Array.isArray(value) ? value : [value]
+      return wanted.every((entry) => present.includes(entry))
+    }
+  }
+}
+
+function findSpec(attributes: Attribute[], name: string) {
+  for (const attribute of attributes) {
+    if (!attribute.filterable) continue
+    if (name === attribute.key) return { attribute, suffix: '' }
+    if (attribute.type !== 'integer' && attribute.type !== 'decimal') continue
+    for (const suffix of ['_min', '_max']) {
+      if (name === attribute.key + suffix) return { attribute, suffix }
+    }
+  }
+  throw new BadRequest(`Unknown filter ${name}.`)
+}
+
+function sortItems(items: Item[], sort: string, attributes: Attribute[]) {
+  const descending = sort.startsWith('-')
+  const key = descending ? sort.slice(1) : sort
+  const sortable = attributes.some(
+    (attribute) => attribute.key === key && attribute.sortable
+  )
+  if (key !== 'price' && !sortable) {
+    throw new BadRequest(`Cannot sort by ${key}.`)
+  }
+
+  const valueOf = (item: Item) =>
+    key === 'price'
+      ? item.fromPrice === null
+        ? null
+        : Number(item.fromPrice)
+      : (item.specs[key] ?? null)
+
+  return items.toSorted((a, b) => {
+    const left = valueOf(a)
+    const right = valueOf(b)
+    // Items without a value stay last in both directions
+    if (left === null || right === null) {
+      return Number(left === null) - Number(right === null)
+    }
+    return descending ? compare(right, left) : compare(left, right)
+  })
+}
+
+function listItems(
+  categoryItems: ItemDetail[],
+  subcategories: Subcategory[],
+  search: URLSearchParams
+): ItemListResponse {
+  let items: Item[] = categoryItems.toSorted((a, b) =>
+    compare(a.title, b.title)
+  )
+
+  const subcategoryId = search.get('subcategory')
+  const attributes =
+    subcategories.find((entry) => entry.id === subcategoryId)?.attributes ?? []
+  if (subcategoryId) {
+    items = items.filter((item) => item.subcategoryId === subcategoryId)
+  }
+
+  const available = search.get('available')
+  if (available) {
+    items = items.filter((item) => String(item.available) === available)
+  }
+
+  // Without a subcategory there are no attributes, so any spec is an error
+  for (const name of new Set(search.keys())) {
+    if (PAGE_PARAMS.includes(name)) continue
+    const { attribute, suffix } = findSpec(attributes, name)
+    const raw = search.getAll(name)
+    items = items.filter((item) =>
+      matchesSpec(item.specs[attribute.key], attribute, suffix, name, raw)
+    )
+  }
+
+  const sort = search.get('sort')
+  if (sort) items = sortItems(items, sort, attributes)
+
+  const rawLimit = search.get('limit')
+  const limit =
+    rawLimit === null ? null : integerParam('limit', rawLimit, 1, 100)
+  const offset = integerParam(
+    'offset',
+    search.get('offset') ?? '0',
+    0,
+    Number.MAX_SAFE_INTEGER
+  )
+
+  const page = items.slice(offset, limit === null ? undefined : offset + limit)
+  return {
+    // Lists come without offers. JSON leaves out undefined values.
+    items: page.map((item) => ({ ...item, offers: undefined })),
+    total: items.length,
+    limit,
+    offset
+  }
+}
+
+type StubResponse = { status: number; contentType: string; body: string }
+
+function json(body: unknown, status = 200): StubResponse {
+  return { status, contentType: 'application/json', body: JSON.stringify(body) }
+}
+
+const notFound = () => json({ detail: 'Not found.' }, 404)
+
+export function catalogResponse(method: string, url: URL): StubResponse {
+  if (method !== 'GET') return json({ detail: 'Method not allowed.' }, 405)
+  if (url.pathname === '/api/health/') return json({ status: 'ok' })
+  if (url.pathname === '/images/television.svg') {
+    return {
+      status: 200,
+      contentType: 'image/svg+xml',
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="60"><rect width="80" height="60" fill="gray"/></svg>'
+    }
+  }
+
+  const [root, categories, categoryId, resource, itemId, ...rest] = url.pathname
+    .split('/')
+    .filter(Boolean)
+    .map(decodeURIComponent)
+  if (root !== 'api' || categories !== 'categories' || rest.length > 0) {
+    return notFound()
+  }
+  if (!CATEGORY_IDS.includes(categoryId)) return notFound()
+
+  const items = categoryId === 'tv' ? TV_ITEMS : []
+  const subcategories = categoryId === 'tv' ? TV_SUBCATEGORIES : []
+
+  if (resource === 'filters' && itemId === undefined) {
+    return json({ subcategories } satisfies FiltersResponse)
+  }
+  if (resource !== 'items') return notFound()
+  if (itemId !== undefined) {
+    const item = items.find((entry) => entry.id === itemId)
+    return item ? json(item) : notFound()
+  }
+
+  try {
+    return json(listItems(items, subcategories, url.searchParams))
+  } catch (error) {
+    if (error instanceof BadRequest) return json({ detail: error.message }, 400)
+    throw error
+  }
+}
