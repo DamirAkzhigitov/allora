@@ -56,6 +56,12 @@ The tests use ports 4273 and 4287, so a running dev server can stay open. They r
 
 They run on pull requests, not in the git hooks.
 
+## Branches and pull requests
+
+Work on a branch and open a pull request into `dev`. Changes reach `main` by a pull request from `dev`.
+
+The GitHub ruleset `require ci` covers both branches: direct pushes are rejected, and a pull request can be merged only after the `ci` job passes. No approval is needed. Repository admins can change it in Settings > Rules > Rulesets.
+
 ## Deploy
 
 Production publishes the coming-soon page to https://agoralane.com/:
