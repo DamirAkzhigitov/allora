@@ -5,13 +5,10 @@ import { APP_URL, STUB_URL } from './e2e/addresses.ts'
 const app = new URL(APP_URL)
 
 const env = {
-  // Where local Workers find each other. Not the registry `pnpm run dev` uses.
   CLOUDFLARE_DEV_REGISTRY_PATH: fileURLToPath(
     new URL('./node_modules/.tmp/e2e-dev-registry', import.meta.url)
   ),
-  // Built into the browser code. Wins over a local .env file.
   VITE_API_URL: STUB_URL,
-  // Miniflare otherwise downloads sample request data from Cloudflare
   CLOUDFLARE_CF_FETCH_ENABLED: 'false'
 }
 
