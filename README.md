@@ -25,9 +25,15 @@ pnpm run check
 
 This runs the formatting, lint and type checks. Lint warnings count as errors. `pnpm run format` fixes formatting.
 
-`pnpm install` sets up a git hook that runs the same command before each commit.
+```bash
+pnpm run test
+```
 
-GitHub runs these checks and both builds on every pull request, see `.github/workflows/ci.yml`. The `ci` job passes only when all other jobs pass, so add new jobs to its `needs` list.
+This runs the unit tests once with Vitest. They need no backend or network. `pnpm run test:watch` runs them again on every change. Test files sit next to the code they cover, for example `src/theme.test.ts`.
+
+`pnpm install` sets up two git hooks: `pnpm run check` runs before each commit and `pnpm run test` before each push.
+
+GitHub runs `pnpm run check` and both builds on every pull request, see `.github/workflows/ci.yml`. The `ci` job passes only when all other jobs pass, so add new jobs to its `needs` list.
 
 ## Deploy
 
