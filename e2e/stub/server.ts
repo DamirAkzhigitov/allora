@@ -6,8 +6,8 @@ const { hostname, port } = new URL(STUB_URL)
 
 /*
  * The stub is a local Worker with the name the app's CATALOG binding points to,
- * so `vite preview` finds it through CLOUDFLARE_DEV_REGISTRY_PATH. The browser
- * calls the same Worker on STUB_URL. The Worker only passes requests on to
+ * so the storefront finds it through CLOUDFLARE_DEV_REGISTRY_PATH. The browser
+ * gets only product images from STUB_URL. The Worker only passes requests on to
  * catalogResponse, which runs here in Node.
  *
  * Keep the miniflare version equal to the one @cloudflare/vite-plugin uses:
@@ -43,10 +43,7 @@ const stub = new Miniflare({
               )
               return new Response(body, {
                 status,
-                headers: {
-                  'content-type': contentType,
-                  'access-control-allow-origin': '*'
-                }
+                headers: { 'content-type': contentType }
               })
             }
           }
