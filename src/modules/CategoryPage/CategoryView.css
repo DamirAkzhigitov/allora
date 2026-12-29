@@ -453,6 +453,10 @@
   font-size: 15px;
 }
 
+.category-item-stores .store-offers-note {
+  font-size: 13px;
+}
+
 .category-item-stores > p {
   margin: 0;
   color: var(--category-muted);

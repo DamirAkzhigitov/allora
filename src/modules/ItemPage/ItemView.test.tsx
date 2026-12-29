@@ -55,6 +55,16 @@ describe('ItemView', () => {
       'Demo Store B 249.50 € (opens in a new tab)'
     ])
     expect(screen.queryByRole('link', { name: 'Find deal' })).toBeNull()
+    expect(
+      screen.getByText(
+        'Stores are listed by price, lowest first. No store pays for its place.'
+      )
+    ).toBeTruthy()
+    expect(
+      screen.getByText(
+        'Prices include VAT. Delivery and installation are handled by the store and may cost extra. Marketplace does not sell this product, and the prices shown are indicative.'
+      )
+    ).toBeTruthy()
     const specs = screen.getAllByRole('listitem').slice(3)
     expect(specs.map((row) => row.textContent)).toEqual([
       'brightness_lumens3000',
@@ -85,6 +95,10 @@ describe('ItemView', () => {
       await screen.findByRole('heading', { name: 'Not in stock right now' })
     ).toBeTruthy()
     expect(screen.queryByText(/^From/)).toBeNull()
+    expect(screen.queryByText(/VAT|listed by price/)).toBeNull()
+    expect(
+      screen.getByText('Marketplace does not sell this product.')
+    ).toBeTruthy()
     expect(screen.queryByRole('list', { name: /^Stores/ })).toBeNull()
     expect(screen.getByRole('link', { name: 'Find deal' })).toBeTruthy()
   })

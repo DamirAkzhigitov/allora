@@ -121,12 +121,18 @@ describe('store list on a card', () => {
     })
     expect(toggle.getAttribute('aria-expanded')).toBe('false')
     expect(catalog.requests).not.toContain(detailPath)
+    expect(screen.queryByText(/VAT/)).toBeNull()
 
     await user.click(toggle)
     const list = await screen.findByRole('list', {
       name: 'Stores that have Beam One'
     })
     expect(toggle.getAttribute('aria-expanded')).toBe('true')
+    expect(
+      screen.getByText(
+        'Prices include VAT. Delivery and installation are handled by the store and may cost extra.'
+      )
+    ).toBeTruthy()
     expect(
       document
         .getElementById(toggle.getAttribute('aria-controls')!)!
