@@ -79,6 +79,40 @@ describe('product list', () => {
     expect(catalog.itemQueries).toEqual([firstPage])
   })
 
+  it('shows the discount of the cheapest store only', async () => {
+    const onSale = makeItem({
+      id: 'on-sale',
+      title: 'On Sale',
+      offers: [
+        makeOffer('A', '80.00', {
+          oldPrice: '100.00',
+          saleEndsAt: '2027-01-10T22:00:00Z'
+        })
+      ]
+    })
+    const dearer = makeItem({
+      id: 'dearer',
+      title: 'Dearer Sale',
+      offers: [
+        makeOffer('A', '90.00'),
+        makeOffer('B', '95.00', { oldPrice: '200.00' })
+      ]
+    })
+    renderApp('/categories/tv', { items: [onSale, dearer] })
+
+    const card = (await product('On Sale')).closest('li')!
+    expect(
+      within(card).getByRole('button', {
+        name: /^From Old price 100\.00 € New price 80\.00 € until 10 January/
+      })
+    ).toBeTruthy()
+    const other = (await product('Dearer Sale')).closest('li')!
+    expect(
+      within(other).getByRole('button', { name: /^From 90\.00 €/ })
+    ).toBeTruthy()
+    expect(other.querySelector('del')).toBeNull()
+  })
+
   it('opens a product', async () => {
     const { user } = renderApp('/categories/tv', { items })
     await user.click(await screen.findByRole('link', { name: 'Beam One' }))

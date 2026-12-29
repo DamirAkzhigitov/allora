@@ -64,19 +64,32 @@ export const tvFilters: FiltersResponse = {
 }
 
 /** A row of a made-up store that agreed to be shown. */
-export function makeOffer(letter: string, price: string): Offer {
+export function makeOffer(
+  letter: string,
+  price: string,
+  discount: { oldPrice?: string; saleEndsAt?: string } = {}
+): Offer {
   const site = `https://demo-store-${letter.toLowerCase()}.test`
   return {
     store: { name: `Demo Store ${letter}`, logo: `${site}/logo.svg` },
     url: `${site}/products/1`,
     price,
-    currency: 'EUR'
+    currency: 'EUR',
+    oldPrice: discount.oldPrice ?? null,
+    saleEndsAt: discount.saleEndsAt ?? null
   }
 }
 
 /** A row of a store that has not agreed. */
 export function makeAnonymousOffer(price: string): Offer {
-  return { store: null, url: null, price, currency: 'EUR' }
+  return {
+    store: null,
+    url: null,
+    price,
+    currency: 'EUR',
+    oldPrice: null,
+    saleEndsAt: null
+  }
 }
 
 /** Prices, availability and store counts follow the offers, like in the API. */
@@ -96,6 +109,8 @@ export function makeItem({
     available: offers.length > 0,
     fromPrice: offers[0]?.price ?? null,
     fromCurrency: offers[0]?.currency ?? null,
+    fromOldPrice: offers[0]?.oldPrice ?? null,
+    fromSaleEndsAt: offers[0]?.saleEndsAt ?? null,
     storeCount: offers.length,
     hasStoreLink: offers.some((offer) => offer.url !== null),
     offers,

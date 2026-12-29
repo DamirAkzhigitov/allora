@@ -4,10 +4,11 @@ import { Link, useParams } from 'react-router'
 import { isNotFoundError, webUrl } from '../../api/catalog.ts'
 import { useGetItemQuery } from '../../api/catalogApi.ts'
 import { categories } from '../Home/categories.ts'
+import { OfferPrice } from '../StoreOffers/OfferPrice.tsx'
 import {
-  formatPrice,
   ORDER_NOTE,
   PRICE_NOTE,
+  saleEndText,
   storeCountText
 } from '../StoreOffers/priceText.ts'
 import { StoreOffers } from '../StoreOffers/StoreOffers.tsx'
@@ -78,6 +79,8 @@ export function ItemView() {
     )
   }
 
+  const saleEnd = item.fromOldPrice ? saleEndText(item.fromSaleEndsAt) : null
+
   return (
     <main className="page">
       <Link className="page-back" to={`/categories/${category.id}`}>
@@ -91,10 +94,25 @@ export function ItemView() {
       </header>
       <section className="item-stores" aria-labelledby="item-stores-title">
         <h2 id="item-stores-title">
-          {item.fromPrice
-            ? `From ${formatPrice(item.fromPrice, item.fromCurrency)} · ${storeCountText(item.storeCount)}`
-            : 'Not in stock right now'}
+          {item.fromPrice ? (
+            <>
+              From{' '}
+              <OfferPrice
+                price={item.fromPrice}
+                currency={item.fromCurrency}
+                oldPrice={item.fromOldPrice}
+              />{' '}
+              <span className="item-stores-count">
+                · {storeCountText(item.storeCount)}
+              </span>
+            </>
+          ) : (
+            'Not in stock right now'
+          )}
         </h2>
+        {saleEnd ? (
+          <p className="item-stores-until">Discount {saleEnd}</p>
+        ) : null}
         {item.offers.length > 0 ? (
           <>
             <p className="item-stores-order">{ORDER_NOTE}</p>

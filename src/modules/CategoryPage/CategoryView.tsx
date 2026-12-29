@@ -35,9 +35,10 @@ import {
 } from '../../api/catalogApi.ts'
 import { categories } from '../Home/categories.ts'
 import { findDealUrl } from '../ItemPage/findDeal.ts'
+import { OfferPrice } from '../StoreOffers/OfferPrice.tsx'
 import {
-  formatPrice,
   PRICE_NOTE,
+  saleEndText,
   storeCountText
 } from '../StoreOffers/priceText.ts'
 import { StoreOffers } from '../StoreOffers/StoreOffers.tsx'
@@ -296,8 +297,15 @@ function CategoryCard({
     { skip: storeList === 'unopened' }
   )
   // Once loaded, "From" has to match the list, even if the price just changed
-  const { fromPrice, fromCurrency, storeCount, hasStoreLink } =
-    stores.data ?? item
+  const {
+    fromPrice,
+    fromCurrency,
+    fromOldPrice,
+    fromSaleEndsAt,
+    storeCount,
+    hasStoreLink
+  } = stores.data ?? item
+  const saleEnd = fromOldPrice ? saleEndText(fromSaleEndsAt) : null
   const storesOpen = storeList === 'open' && fromPrice !== null
 
   return (
@@ -336,13 +344,28 @@ function CategoryCard({
         {fromPrice !== null ? (
           <button
             type="button"
-            className="category-item-from"
+            className={
+              fromOldPrice
+                ? 'category-item-from category-item-from--sale'
+                : 'category-item-from'
+            }
             aria-expanded={storesOpen}
             aria-controls={storesOpen ? storeListId : undefined}
             onClick={() => setStoreList(storesOpen ? 'closed' : 'open')}
           >
             <span className="category-item-price">
-              From <strong>{formatPrice(fromPrice, fromCurrency)}</strong>
+              From{' '}
+              <OfferPrice
+                price={fromPrice}
+                currency={fromCurrency}
+                oldPrice={fromOldPrice}
+              />
+              {saleEnd ? (
+                <>
+                  {' '}
+                  <span className="category-item-until">{saleEnd}</span>
+                </>
+              ) : null}
             </span>{' '}
             <span className="category-item-dot">·</span>{' '}
             <span className="category-item-count">
