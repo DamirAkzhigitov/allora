@@ -94,15 +94,16 @@ type StoreLetter = 'A' | 'B' | 'C' | '-'
 /** Logos and store pages are the real demo files, served by the app. */
 function storeOffer(letter: StoreLetter, price: number, id: string): Offer {
   const common = { price: price.toFixed(2), currency: 'EUR' }
-  if (letter === '-') return { store: null, url: null, ...common }
+  if (letter === '-') return { ref: null, store: null, url: null, ...common }
   const key = letter.toLowerCase()
   return {
+    ref: `${id}-${key}`,
     store: {
       name: `Demo Store ${letter}`,
       logo:
         letter === 'C' ? null : `${APP_URL}/demo-stores/demo-store-${key}.svg`
     },
-    url: `${APP_URL}/demo-stores/store.html?store=${key}&product=${id}`,
+    url: `${APP_URL}/demo-stores/store.html?store=${key}&product=${id}&utm_source=agoralane&utm_medium=referral`,
     ...common
   }
 }
@@ -346,9 +347,21 @@ function json(body: unknown, status = 200): StubResponse {
 
 const notFound = () => json({ detail: 'Not found.' }, 404)
 
-export function catalogResponse(method: string, url: URL): StubResponse {
+/** Every count the app passed on, in order. The tests read them at /counts. */
+const counts: unknown[] = []
+
+export function catalogResponse(
+  method: string,
+  url: URL,
+  body: string
+): StubResponse {
+  if (method === 'POST' && url.pathname === '/api/counts/') {
+    counts.push(JSON.parse(body))
+    return { status: 204, contentType: 'application/json', body: '' }
+  }
   if (method !== 'GET') return json({ detail: 'Method not allowed.' }, 405)
   if (url.pathname === '/api/health/') return json({ status: 'ok' })
+  if (url.pathname === '/counts') return json(counts)
   if (url.pathname === '/images/television.svg') {
     return {
       status: 200,

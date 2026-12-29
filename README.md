@@ -31,7 +31,7 @@ The backend has no public address. `worker/api.ts` is the only way in, for brows
 - Only the methods and paths in its `ROUTES` list are passed on. A new backend route stays private until it is added
   there.
 - Requests are passed on without the visitor's headers, and answers are sent without the backend's headers. Nothing is
-  cached.
+  cached. Only `POST /api/counts/` passes on a body, see [Counting](#counting).
 - Each visitor may send 120 read requests and 10 live checks a minute. A list counts once for every 20 products asked
   for, so `limit=100` counts as 5. Over the limit the answer is 429, and the page asks the visitor to wait a minute.
 - A visitor is an IPv4 address or an IPv6 /64 network. Requests without an address share one limit.
@@ -39,6 +39,17 @@ The backend has no public address. `worker/api.ts` is the only way in, for brows
 
 The limits are in `cloudflare.config.ts` and also work locally. Cloudflare counts them separately in each of its
 locations, and not exactly. `backend/plans/protect-catalog-api.md` explains the design.
+
+## Counting
+
+`src/api/counts.ts` tells the backend when a product's list of stores is shown, a store is opened, or Find deal is
+opened. The backend adds them to daily totals, which are the numbers in the stores' monthly reports.
+
+- The browser sends each of them once until the page is reloaded, as a beacon, so links open at once.
+- `worker/counts.ts` drops bots, counts from other sites, and repeats within a minute (`REPEAT_LIMIT`). It passes on the
+  event, the product and the offer, and nothing about the visitor. Do not add anything about visitors, also not to logs.
+- To keep your own visits out, open `/privacy` in each browser you use and tick "Do not count my visits in this
+  browser". Browsers driven by a program, such as in the end-to-end tests, are left out as well.
 
 ## Checks
 
@@ -114,4 +125,5 @@ pnpm run deploy:dev
 ```
 
 When the app replaces the coming-soon page, the production part of `cloudflare.config.ts` needs the same bindings:
-`CATALOG` pointing to `allora-backend`, and `API_LIMIT` and `CHECK_LIMIT` with namespace numbers of their own.
+`CATALOG` pointing to `allora-backend`, and `API_LIMIT`, `CHECK_LIMIT` and `REPEAT_LIMIT` with namespace numbers of
+their own.

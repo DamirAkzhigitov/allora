@@ -3,10 +3,12 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { isNotFoundError, webUrl } from '../../api/catalog.ts'
 import { useGetItemQuery } from '../../api/catalogApi.ts'
+import { countFindDeal, countStoreClick } from '../../api/counts.ts'
 import { loadErrorMessage } from '../../api/errors.ts'
 import { categories } from '../Home/categories.ts'
 import { formatPrice, storeCountText } from '../StoreOffers/priceText.ts'
 import { StoreOffers } from '../StoreOffers/StoreOffers.tsx'
+import { useCountShown } from '../StoreOffers/useCountShown.ts'
 import { findDealUrl } from './findDeal.ts'
 import './ItemView.css'
 
@@ -40,6 +42,7 @@ export function ItemView() {
     { categoryId: category?.id ?? '', itemId },
     { skip: !category }
   )
+  useCountShown(item)
 
   if (!category) {
     return (
@@ -95,6 +98,7 @@ export function ItemView() {
           <StoreOffers
             offers={item.offers}
             label="Stores that have this product"
+            onStoreClick={(offer) => countStoreClick(item, offer)}
           />
         ) : null}
         {item.hasStoreLink ? null : (
@@ -103,6 +107,7 @@ export function ItemView() {
             href={findDealUrl(item)}
             target="_blank"
             rel="noopener noreferrer"
+            {...countFindDeal(item)}
           >
             Find deal
             <IconArrowRight size={16} stroke={2} aria-hidden="true" />

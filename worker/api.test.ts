@@ -38,7 +38,8 @@ async function call(
         }
       },
       API_LIMIT: limiter('API_LIMIT'),
-      CHECK_LIMIT: limiter('CHECK_LIMIT')
+      CHECK_LIMIT: limiter('CHECK_LIMIT'),
+      REPEAT_LIMIT: limiter('REPEAT_LIMIT')
     }
   )
   return { response, passedOn, counted }
@@ -157,7 +158,8 @@ describe('what the API does not have', () => {
     ['HEAD', '/api/health/', 'GET'],
     ['OPTIONS', list, 'GET'],
     ['GET', check, 'POST'],
-    ['DELETE', check, 'POST']
+    ['DELETE', check, 'POST'],
+    ['GET', '/api/counts/', 'POST']
   ])('answers 405 for %s %s', async (method, path, allow) => {
     const { response, passedOn } = await call(path, { init: { method } })
     expect(response.status).toBe(405)

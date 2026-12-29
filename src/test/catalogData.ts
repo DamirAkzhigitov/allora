@@ -67,6 +67,7 @@ export const tvFilters: FiltersResponse = {
 export function makeOffer(letter: string, price: string): Offer {
   const site = `https://demo-store-${letter.toLowerCase()}.test`
   return {
+    ref: `offer-${letter}`,
     store: { name: `Demo Store ${letter}`, logo: `${site}/logo.svg` },
     url: `${site}/products/1`,
     price,
@@ -76,7 +77,7 @@ export function makeOffer(letter: string, price: string): Offer {
 
 /** A row of a store that has not agreed. */
 export function makeAnonymousOffer(price: string): Offer {
-  return { store: null, url: null, price, currency: 'EUR' }
+  return { ref: null, store: null, url: null, price, currency: 'EUR' }
 }
 
 /** Prices, availability and store counts follow the offers, like in the API. */

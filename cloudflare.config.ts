@@ -47,6 +47,11 @@ export default defineConfig(({ mode }) => {
           CHECK_LIMIT: bindings.rateLimit({
             namespace: '3302',
             simple: { limit: 10, period: 60 }
+          }),
+          // The same count of the same visitor, see worker/counts.ts
+          REPEAT_LIMIT: bindings.rateLimit({
+            namespace: '3303',
+            simple: { limit: 1, period: 60 }
           })
         }
       }

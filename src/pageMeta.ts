@@ -47,7 +47,7 @@ export function pageMeta(
     return {
       title: 'Privacy | Marketplace',
       description:
-        'Marketplace stores a theme preference in your browser. Store links and Find deal open other sites, which have their own privacy policies.'
+        'Marketplace stores a theme preference in your browser and counts clicks as daily totals, without data about you. Store links and Find deal open other sites, which have their own privacy policies.'
     }
   }
 
