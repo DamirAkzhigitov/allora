@@ -31,7 +31,7 @@ export function pageMeta(
     return {
       title: 'About | Marketplace',
       description:
-        'Marketplace is an independent catalog for products in Cyprus. We do not sell products, take payment, or deliver orders.'
+        'Who runs Marketplace and how we work with stores. An independent catalog for Cyprus. We do not sell products, take payment, or deliver orders.'
     }
   }
 
