@@ -1,5 +1,7 @@
 /** One store that has the product in stock. */
 export type Offer = {
+  /** Names this row when a click on it is counted. Null when there is no link. */
+  ref: string | null
   /** Null until the store agrees to be named. */
   store: { name: string; logo: string | null } | null
   /** The product page in that store. */

@@ -33,6 +33,7 @@ import {
   useGetCategoryItemsQuery,
   useGetItemQuery
 } from '../../api/catalogApi.ts'
+import { countFindDeal, countStoreClick } from '../../api/counts.ts'
 import { loadErrorMessage } from '../../api/errors.ts'
 import { categories } from '../Home/categories.ts'
 import { findDealUrl } from '../ItemPage/findDeal.ts'
@@ -43,6 +44,7 @@ import {
   storeCountText
 } from '../StoreOffers/priceText.ts'
 import { StoreOffers } from '../StoreOffers/StoreOffers.tsx'
+import { useCountShown } from '../StoreOffers/useCountShown.ts'
 import {
   formatOption,
   itemHighlights,
@@ -308,6 +310,7 @@ function CategoryCard({
   } = stores.data ?? item
   const saleEnd = fromOldPrice ? saleEndText(fromSaleEndsAt) : null
   const storesOpen = storeList === 'open' && fromPrice !== null
+  useCountShown(storesOpen ? stores.data : undefined)
 
   return (
     <li
@@ -383,6 +386,7 @@ function CategoryCard({
             href={findDealUrl(item)}
             target="_blank"
             rel="noopener noreferrer"
+            {...countFindDeal(item)}
           >
             Find deal
             <IconArrowRight size={16} stroke={2} aria-hidden="true" />
@@ -396,6 +400,7 @@ function CategoryCard({
               offers={stores.data.offers}
               label={`Stores that have ${item.title}`}
               note={PRICE_NOTE}
+              onStoreClick={(offer) => countStoreClick(item, offer)}
             />
           ) : stores.isError && !stores.isFetching ? (
             <p role="alert">

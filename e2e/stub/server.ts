@@ -36,12 +36,17 @@ const stub = new Miniflare({
         env: {
           STUB: {
             type: 'fetcher',
-            handler: (request: { method: string; url: string }) => {
+            handler: async (request: {
+              method: string
+              url: string
+              text(): Promise<string>
+            }) => {
               const { status, contentType, body } = catalogResponse(
                 request.method,
-                new URL(request.url)
+                new URL(request.url),
+                await request.text()
               )
-              return new Response(body, {
+              return new Response(status === 204 ? null : body, {
                 status,
                 headers: { 'content-type': contentType }
               })

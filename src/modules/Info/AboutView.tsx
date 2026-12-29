@@ -73,6 +73,11 @@ export function AboutView({ details = owner }: { details?: OwnerDetails }) {
           that product in Cyprus.
         </p>
         <p>
+          We count how often a store's offers are shown and opened, as daily
+          totals without data about visitors. A store can get a monthly report
+          with its own totals.
+        </p>
+        <p>
           Some product information was read from public store pages. Stores and
           products with “Demo” in their name are made up.
         </p>
@@ -84,7 +89,6 @@ export function AboutView({ details = owner }: { details?: OwnerDetails }) {
         <ul>
           <li>Stores in Cyprus that agree to be shown by name.</li>
           <li>Product files sent by the stores.</li>
-          <li>A monthly report for stores on the visits we send them.</li>
           <li>The public launch, then apps for Android and iOS.</li>
         </ul>
       </section>

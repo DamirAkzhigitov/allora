@@ -71,6 +71,7 @@ export function makeOffer(
 ): Offer {
   const site = `https://demo-store-${letter.toLowerCase()}.test`
   return {
+    ref: `offer-${letter}`,
     store: { name: `Demo Store ${letter}`, logo: `${site}/logo.svg` },
     url: `${site}/products/1`,
     price,
@@ -83,6 +84,7 @@ export function makeOffer(
 /** A row of a store that has not agreed. */
 export function makeAnonymousOffer(price: string): Offer {
   return {
+    ref: null,
     store: null,
     url: null,
     price,

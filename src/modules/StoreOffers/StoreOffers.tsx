@@ -100,6 +100,10 @@ export function StoreOffers({
                   // Not noreferrer: the store may see that we sent the visitor
                   rel="noopener"
                   onClick={() => onStoreClick?.(offer)}
+                  // The middle button opens a tab without a click event
+                  onAuxClick={(event) => {
+                    if (event.button === 1) onStoreClick?.(offer)
+                  }}
                 >
                   {row}
                   <IconExternalLink

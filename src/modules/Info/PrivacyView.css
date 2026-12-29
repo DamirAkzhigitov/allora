@@ -1,0 +1,32 @@
+.privacy h2 {
+  margin: var(--space-5) 0 0;
+  font-size: 1.15rem;
+  color: var(--text-h);
+}
+
+.privacy h2 + p {
+  margin-top: var(--space-1);
+}
+
+.privacy-switch {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: fit-content;
+  margin-top: var(--space-4);
+  color: var(--text-h);
+  cursor: pointer;
+}
+
+.privacy-switch input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.privacy-note {
+  margin-top: var(--space-1);
+  font-size: 0.9rem;
+}

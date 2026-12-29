@@ -54,7 +54,7 @@ test('main path from home to a store', async ({ page }) => {
   await page.getByRole('link', { name: /^Demo Store A 750\.00 €/ }).click()
   const store = await newTab
   await expect(store).toHaveURL(
-    '/demo-stores/store.html?store=a&product=mockbeam-05'
+    '/demo-stores/store.html?store=a&product=mockbeam-05&utm_source=agoralane&utm_medium=referral'
   )
   await expect(store.getByRole('heading')).toHaveText('This is a demo store')
 })

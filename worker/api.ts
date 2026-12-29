@@ -1,4 +1,5 @@
 import { CATALOG_ORIGIN } from '../src/api/catalog.ts'
+import { readCount } from './counts.ts'
 
 export type Catalog = {
   fetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response>
@@ -12,12 +13,16 @@ export type ApiEnv = {
   CATALOG: Catalog
   API_LIMIT: RateLimit
   CHECK_LIMIT: RateLimit
+  /** Lets the same count of the same visitor through once a minute. */
+  REPEAT_LIMIT: RateLimit
 }
 
 type Route = {
   method: 'GET' | 'POST'
   path: RegExp
   limit: 'API_LIMIT' | 'CHECK_LIMIT'
+  /** Reads what the visitor sent. Without it, a body is ignored. */
+  read?: typeof readCount
 }
 
 /** Everything visitors and apps may call. A new API route stays private until it is added here. */
@@ -43,6 +48,12 @@ const ROUTES: Route[] = [
     method: 'POST',
     path: /^\/api\/categories\/[^/]+\/items\/[^/]+\/check$/,
     limit: 'CHECK_LIMIT'
+  },
+  {
+    method: 'POST',
+    path: /^\/api\/counts$/,
+    limit: 'API_LIMIT',
+    read: readCount
   }
 ]
 
@@ -134,10 +145,13 @@ export async function handleApi(request: Request, env: ApiEnv) {
     )
   }
 
+  const sent = await route.read?.(request, env)
+  if (sent && 'status' in sent) return reply(null, sent.status)
+
   // No header of the visitor is passed on: the catalog needs none of them
   const response = await env.CATALOG.fetch(
     CATALOG_ORIGIN + url.pathname + url.search,
-    { method: route.method }
+    { method: route.method, body: sent?.body }
   ).catch(() => null)
   if (!response || response.status >= 500) {
     return problem(502, 'The catalog is not available right now.')

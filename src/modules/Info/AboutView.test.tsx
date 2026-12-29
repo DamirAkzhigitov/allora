@@ -45,12 +45,13 @@ describe('AboutView', () => {
     )
   })
 
-  it('says what works today: store prices, discounts and Find deal', () => {
+  it('says what works today: prices, discounts, Find deal and reports', () => {
     render(<AboutView details={empty} />)
 
     screen.getByText(/compare the prices of the stores that have a product/)
     screen.getByText(/its old price is shown until the discount ends/)
     screen.getByText(/When there is no store to open, Find deal starts/)
+    screen.getByText(/A store can get a monthly report with its own totals/)
     screen.getByText(/“Demo” in their name are made up/)
     // Stores that agreed, and all stores on the dev site, do have names
     expect(screen.queryByText(/without store names/)).toBeNull()
