@@ -41,6 +41,7 @@ export function ItemView() {
   const {
     data: item,
     error,
+    fulfilledTimeStamp: loadedAt,
     isError,
     isLoading,
     isUninitialized
@@ -83,7 +84,9 @@ export function ItemView() {
     )
   }
 
-  const saleEnd = item.fromOldPrice ? saleEndText(item.fromSaleEndsAt) : null
+  const saleEnd = item.fromOldPrice
+    ? saleEndText(item.fromSaleEndsAt, loadedAt)
+    : null
 
   return (
     <main className="page">
@@ -122,6 +125,7 @@ export function ItemView() {
             <p className="item-stores-order">{ORDER_NOTE}</p>
             <StoreOffers
               offers={item.offers}
+              loadedAt={loadedAt}
               label="Stores that have this product"
               note={`${PRICE_NOTE} Marketplace does not sell this product, and the prices shown are indicative.`}
               onStoreClick={(offer) => countStoreClick(item, offer)}

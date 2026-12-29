@@ -86,7 +86,7 @@ describe('product list', () => {
       offers: [
         makeOffer('A', '80.00', {
           oldPrice: '100.00',
-          saleEndsAt: '2027-01-10T22:00:00Z'
+          saleEndsAt: '2098-01-10T22:00:00Z'
         })
       ]
     })
@@ -103,7 +103,7 @@ describe('product list', () => {
     const card = (await product('On Sale')).closest('li')!
     expect(
       within(card).getByRole('button', {
-        name: /^From Old price 100\.00 € New price 80\.00 € until 10 January/
+        name: /^From Old price 100\.00 € New price 80\.00 € until 10 January 2098/
       })
     ).toBeTruthy()
     const other = (await product('Dearer Sale')).closest('li')!

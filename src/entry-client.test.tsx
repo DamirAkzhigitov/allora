@@ -3,7 +3,7 @@ import { screen, waitFor } from '@testing-library/dom'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import indexHtml from '../index.html?raw'
-import { makeItem } from './test/catalogData.ts'
+import { makeItem, makeOffer } from './test/catalogData.ts'
 import type { FakeCatalogOptions } from './test/fakeCatalog.ts'
 import { noLimits } from './test/noLimits.ts'
 
@@ -107,6 +107,41 @@ describe('hydration', () => {
       '/api/categories/tv/items/beam-one/'
     ])
   })
+
+  it.each([
+    ['category', '/categories/tv'],
+    ['product', '/categories/tv/items/beam-one']
+  ])(
+    'keeps the end date of a discount from the server: %s page',
+    async (_name, url) => {
+      onTestFinished(() => void vi.useRealTimers())
+      vi.useFakeTimers({
+        toFake: ['Date'],
+        now: new Date('2026-12-31T12:00:00Z')
+      })
+      const offer = makeOffer('A', '80.00', {
+        oldPrice: '100.00',
+        saleEndsAt: '2027-01-10T22:00:00Z'
+      })
+      const page = await openServerPage(url, {
+        items: [makeItem({ offers: [offer] })]
+      })
+      const text = document.querySelector('main')!.textContent
+      expect(text).toContain('until 10 January 2027')
+
+      // The browser opens it in the new year, where the year would be left out
+      vi.setSystemTime(new Date('2027-01-01T12:00:00Z'))
+      await page.startApp()
+      // The button works once React has taken over
+      const theme = screen.getByRole('button', { name: /theme/i })
+      await waitFor(async () => {
+        await userEvent.click(theme)
+        expect(document.documentElement.dataset.theme).toBeDefined()
+      })
+      expect(page.errors).toEqual([])
+      expect(document.querySelector('main')!.textContent).toBe(text)
+    }
+  )
 
   it('tries again in the browser when the server could not load', async () => {
     let online = false

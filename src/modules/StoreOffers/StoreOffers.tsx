@@ -36,8 +36,14 @@ function StoreLogo({ store }: { store: Offer['store'] }) {
   )
 }
 
-function StorePrice({ offer }: { offer: Offer }) {
-  const until = offer.oldPrice ? saleEndText(offer.saleEndsAt) : null
+function StorePrice({
+  offer,
+  loadedAt
+}: {
+  offer: Offer
+  loadedAt: number | undefined
+}) {
+  const until = offer.oldPrice ? saleEndText(offer.saleEndsAt, loadedAt) : null
   return (
     <span className="store-offer-price">
       <span className="store-offer-amounts">
@@ -63,11 +69,14 @@ function StorePrice({ offer }: { offer: Offer }) {
  */
 export function StoreOffers({
   offers,
+  loadedAt,
   label,
   note,
   onStoreClick
 }: {
   offers: Offer[]
+  /** When the offers were loaded, for the end date of a discount. */
+  loadedAt?: number
   /** Names the list for screen readers. */
   label: string
   /** Text below the list that applies to every store in it. */
@@ -87,7 +96,7 @@ export function StoreOffers({
               <span className="store-offer-name">
                 {offer.store?.name ?? 'Store in Cyprus'}
               </span>{' '}
-              <StorePrice offer={offer} />
+              <StorePrice offer={offer} loadedAt={loadedAt} />
             </>
           )
           return (

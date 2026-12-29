@@ -280,12 +280,15 @@ function CategoryCard({
   item,
   categoryId,
   filters,
-  view
+  view,
+  loadedAt
 }: {
   item: Item
   categoryId: string
   filters: FiltersResponse | undefined
   view: ViewMode
+  /** When the list of products was loaded. */
+  loadedAt: number | undefined
 }) {
   const href = `/categories/${categoryId}/items/${item.id}`
   const tags = itemTags(item)
@@ -308,7 +311,7 @@ function CategoryCard({
     storeCount,
     hasStoreLink
   } = stores.data ?? item
-  const saleEnd = fromOldPrice ? saleEndText(fromSaleEndsAt) : null
+  const saleEnd = fromOldPrice ? saleEndText(fromSaleEndsAt, loadedAt) : null
   const storesOpen = storeList === 'open' && fromPrice !== null
   useCountShown(storesOpen ? stores.data : undefined)
 
@@ -398,6 +401,7 @@ function CategoryCard({
           {stores.data ? (
             <StoreOffers
               offers={stores.data.offers}
+              loadedAt={loadedAt}
               label={`Stores that have ${item.title}`}
               note={PRICE_NOTE}
               onStoreClick={(offer) => countStoreClick(item, offer)}
@@ -432,6 +436,7 @@ export function CategoryView() {
     currentData,
     data,
     error,
+    fulfilledTimeStamp,
     isError,
     isFetching,
     isSuccess,
@@ -780,6 +785,7 @@ export function CategoryView() {
                 categoryId={category.id}
                 filters={filters}
                 view={view}
+                loadedAt={fulfilledTimeStamp}
               />
             ))}
           </ul>

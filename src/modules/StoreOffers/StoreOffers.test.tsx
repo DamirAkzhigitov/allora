@@ -78,7 +78,13 @@ describe('StoreOffers', () => {
       oldPrice: '100.00',
       saleEndsAt: '2027-01-10T22:00:00Z'
     })
-    render(<StoreOffers offers={[discounted]} label="Stores" />)
+    render(
+      <StoreOffers
+        offers={[discounted]}
+        loadedAt={Date.parse('2027-01-02T12:00:00Z')}
+        label="Stores"
+      />
+    )
     expect(screen.getByRole('link').textContent).toBe(
       'Demo Store A Old price 100.00 € New price 80.00 € until 10 January (opens in a new tab)'
     )
@@ -111,7 +117,18 @@ describe('price text', () => {
     ['2027-01-15T21:59:00Z', 'until 15 January'],
     ['2027-01-15T12:00:00Z', 'until 15 January']
   ])('names the last day of a discount ending at %s', (end, text) => {
-    expect(saleEndText(end)).toBe(text)
+    expect(saleEndText(end, Date.parse('2027-01-02T12:00:00Z'))).toBe(text)
+  })
+
+  it.each([
+    // Still 2026 in Cyprus, a second later 2027
+    ['2026-12-31T21:59:59Z', '2027-01-10T22:00:00Z', 'until 10 January 2027'],
+    ['2026-12-31T22:00:00Z', '2027-01-10T22:00:00Z', 'until 10 January'],
+    // The last day of the year ends in the next one
+    ['2026-12-29T08:00:00Z', '2026-12-31T22:00:00Z', 'until 31 December'],
+    ['2026-12-29T08:00:00Z', '2027-12-31T21:59:00Z', 'until 31 December 2027']
+  ])('loaded at %s, a discount ending at %s says %j', (loaded, end, text) => {
+    expect(saleEndText(end, Date.parse(loaded))).toBe(text)
   })
 
   it('has no end text without an end', () => {

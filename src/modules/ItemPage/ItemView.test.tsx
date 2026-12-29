@@ -82,7 +82,7 @@ describe('ItemView', () => {
           offers: [
             makeOffer('A', '80.00', {
               oldPrice: '100.00',
-              saleEndsAt: '2027-01-10T22:00:00Z'
+              saleEndsAt: '2098-01-10T22:00:00Z'
             })
           ]
         })
@@ -95,7 +95,7 @@ describe('ItemView', () => {
     expect(heading.textContent).toBe(
       'From Old price 100.00 € New price 80.00 € · 1 store'
     )
-    expect(screen.getByText('Discount until 10 January')).toBeTruthy()
+    expect(screen.getByText('Discount until 10 January 2098')).toBeTruthy()
     // The list below keeps both the old price and the note about VAT
     expect(document.querySelector('.store-offers del')!.textContent).toBe(
       '100.00 €'

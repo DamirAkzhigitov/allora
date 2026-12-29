@@ -150,7 +150,7 @@ test('a discount shows the old price on the card, the page and the list', async 
   const prices = 'Old price 1299.00 € New price 220.00 €'
   await page.goto('/categories/tv?subcategory=television')
   const toggle = page.getByRole('button', {
-    name: `From ${prices} until 31 December`
+    name: `From ${prices} until 31 December 2099`
   })
   await expect(toggle.getByRole('deletion')).toHaveText('1299.00 €')
   // TV 03 has a discount only in a store that is not its cheapest
@@ -165,7 +165,7 @@ test('a discount shows the old price on the card, the page and the list', async 
   }).toPass()
   await expect(
     page.getByRole('link', {
-      name: `Demo Store B ${prices} until 31 December (opens in a new tab)`
+      name: `Demo Store B ${prices} until 31 December 2099 (opens in a new tab)`
     })
   ).toBeVisible()
 
@@ -173,7 +173,7 @@ test('a discount shows the old price on the card, the page and the list', async 
   await expect(
     page.getByRole('heading', { name: `From ${prices} · 4 stores` })
   ).toBeVisible()
-  await expect(page.getByText('Discount until 31 December')).toBeVisible()
+  await expect(page.getByText('Discount until 31 December 2099')).toBeVisible()
   await expect(page.getByRole('deletion')).toHaveText([
     '1299.00 €',
     '1299.00 €',
