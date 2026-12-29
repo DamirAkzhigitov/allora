@@ -53,7 +53,7 @@ describe('AboutView', () => {
     screen.getByText(/When there is no store to open, Find deal starts/)
     screen.getByText(/A store can get a monthly report with its own totals/)
     screen.getByText(/“Demo” in their name are made up/)
-    // Stores that agreed, and all stores on the dev site, do have names
+    // Stores that agreed, and the demo stores, do have names
     expect(screen.queryByText(/without store names/)).toBeNull()
   })
 
