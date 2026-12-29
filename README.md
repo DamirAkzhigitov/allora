@@ -81,8 +81,8 @@ This builds the app, serves it with `vite preview` and opens it in Chromium. The
 small local catalog with made-up products. A test fails if the page logs an error or calls any other host. Each test is
 a new visitor, so that the tests do not use up each other's request limit.
 
-The tests use ports 4273 and 4287, so a running dev server can stay open. Stop `pnpm run stub`, which uses 4287 too. They replace the build in
-`.cloudflare/output`. After a failure, `pnpm exec playwright show-report` opens the report with traces.
+The tests use ports 4273 and 4287, so a running dev server can stay open. Stop `pnpm run stub`, which uses 4287 too.
+They replace the build in `.cloudflare/output`. After a failure, `pnpm exec playwright show-report` opens the report with traces.
 
 They run on pull requests, not in the git hooks.
 

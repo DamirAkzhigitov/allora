@@ -98,8 +98,14 @@ describe('ItemView', () => {
     expect(screen.queryByText('Item not found.')).toBeNull()
   })
 
-  it('asks to wait after too many requests', async () => {
-    renderApp(url, { replies: { [path]: tooManyRequests } })
+  it.each([
+    ['our own limit', tooManyRequests],
+    [
+      'a firewall rule at Cloudflare',
+      () => new Response('<h1>Rate limited</h1>', { status: 429 })
+    ]
+  ])('asks to wait after %s was reached', async (_name, reply) => {
+    renderApp(url, { replies: { [path]: reply } })
     expect(
       await screen.findByText(
         'Too many requests. Please wait a minute and try again.'
