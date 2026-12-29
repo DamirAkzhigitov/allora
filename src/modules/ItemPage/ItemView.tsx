@@ -4,7 +4,12 @@ import { Link, useParams } from 'react-router'
 import { isNotFoundError, webUrl } from '../../api/catalog.ts'
 import { useGetItemQuery } from '../../api/catalogApi.ts'
 import { categories } from '../Home/categories.ts'
-import { formatPrice, storeCountText } from '../StoreOffers/priceText.ts'
+import {
+  formatPrice,
+  ORDER_NOTE,
+  PRICE_NOTE,
+  storeCountText
+} from '../StoreOffers/priceText.ts'
 import { StoreOffers } from '../StoreOffers/StoreOffers.tsx'
 import { findDealUrl } from './findDeal.ts'
 import './ItemView.css'
@@ -91,10 +96,14 @@ export function ItemView() {
             : 'Not in stock right now'}
         </h2>
         {item.offers.length > 0 ? (
-          <StoreOffers
-            offers={item.offers}
-            label="Stores that have this product"
-          />
+          <>
+            <p className="item-stores-order">{ORDER_NOTE}</p>
+            <StoreOffers
+              offers={item.offers}
+              label="Stores that have this product"
+              note={`${PRICE_NOTE} Marketplace does not sell this product, and the prices shown are indicative.`}
+            />
+          </>
         ) : null}
         {item.hasStoreLink ? null : (
           <a
@@ -107,10 +116,9 @@ export function ItemView() {
             <IconArrowRight size={16} stroke={2} aria-hidden="true" />
           </a>
         )}
-        <p>
-          Marketplace does not sell this product. Prices are indicative and may
-          change.
-        </p>
+        {item.offers.length > 0 ? null : (
+          <p>Marketplace does not sell this product.</p>
+        )}
       </section>
       {Object.keys(item.specs).length > 0 ? (
         <ul className="page-list">

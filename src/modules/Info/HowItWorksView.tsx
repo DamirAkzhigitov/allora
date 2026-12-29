@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { ORDER_NOTE, PRICE_NOTE } from '../StoreOffers/priceText.ts'
 
 export function HowItWorksView() {
   return (
@@ -19,8 +20,11 @@ export function HowItWorksView() {
           <h2>Open a product</h2>
           <p>
             Read the details and compare prices. The list shows the stores that
-            have the product in stock, cheapest first. Prices can change, and
-            Marketplace does not sell the product.
+            have the product in stock. {ORDER_NOTE}
+          </p>
+          <p>
+            {PRICE_NOTE} Prices can change, and Marketplace does not sell the
+            product.
           </p>
         </li>
         <li>

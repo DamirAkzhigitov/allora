@@ -35,6 +35,10 @@
   font-size: 0.9rem;
 }
 
+.item-stores > .item-stores-order {
+  margin: 0 0 var(--space-2);
+}
+
 .item-stores .store-offers + .find-deal {
   margin-top: var(--space-3);
 }

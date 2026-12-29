@@ -35,7 +35,11 @@ import {
 } from '../../api/catalogApi.ts'
 import { categories } from '../Home/categories.ts'
 import { findDealUrl } from '../ItemPage/findDeal.ts'
-import { formatPrice, storeCountText } from '../StoreOffers/priceText.ts'
+import {
+  formatPrice,
+  PRICE_NOTE,
+  storeCountText
+} from '../StoreOffers/priceText.ts'
 import { StoreOffers } from '../StoreOffers/StoreOffers.tsx'
 import {
   formatOption,
@@ -367,6 +371,7 @@ function CategoryCard({
             <StoreOffers
               offers={stores.data.offers}
               label={`Stores that have ${item.title}`}
+              note={PRICE_NOTE}
             />
           ) : stores.isError && !stores.isFetching ? (
             <p role="alert">
