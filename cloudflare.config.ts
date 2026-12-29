@@ -17,6 +17,7 @@ export default defineConfig(({ mode }) => {
             '!/@*',
             '!/src/*',
             '!/node_modules/*',
+            '!/demo-stores/*',
             '!/favicon.ico',
             '!/favicon-16x16.png',
             '!/favicon-32x32.png',

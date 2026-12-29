@@ -66,6 +66,11 @@ The tests use ports 4273 and 4287, so a running dev server can stay open. They r
 
 They run on pull requests, not in the git hooks.
 
+## Demo stores
+
+`public/demo-stores` has the logos of the made-up stores and the page their links open. The tests use them, and so does
+the demo data in the backend (`data/demo-stores.json`).
+
 ## Branches and pull requests
 
 Work on a branch and open a pull request into `dev`. Changes reach `main` by a pull request from `dev`.
