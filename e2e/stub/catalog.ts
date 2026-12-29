@@ -334,9 +334,7 @@ function listItems(
   const sort = search.get('sort')
   if (sort) items = sortItems(items, sort, attributes)
 
-  const rawLimit = search.get('limit')
-  const limit =
-    rawLimit === null ? null : integerParam('limit', rawLimit, 1, 100)
+  const limit = integerParam('limit', search.get('limit') ?? '', 1, 100)
   const offset = integerParam(
     'offset',
     search.get('offset') ?? '0',
@@ -344,7 +342,7 @@ function listItems(
     Number.MAX_SAFE_INTEGER
   )
 
-  const page = items.slice(offset, limit === null ? undefined : offset + limit)
+  const page = items.slice(offset, offset + limit)
   return {
     // Lists come without offers. JSON leaves out undefined values.
     items: page.map((item) => ({ ...item, offers: undefined })),

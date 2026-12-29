@@ -6,7 +6,7 @@ import {
   makeItem,
   makeOffer
 } from '../../test/catalogData.ts'
-import { serverError } from '../../test/fakeCatalog.ts'
+import { serverError, tooManyRequests } from '../../test/fakeCatalog.ts'
 import { pageQuery, renderApp } from '../../test/renderApp.tsx'
 
 const itemsPath = '/api/categories/tv/items/'
@@ -259,6 +259,17 @@ describe('store list on a card', () => {
     online = true
     await user.click(screen.getByRole('button', { name: 'Try again' }))
     expect(await screen.findByRole('list', { name: /^Stores/ })).toBeTruthy()
+  })
+
+  it('asks to wait when opening stores hits the request limit', async () => {
+    const { user } = renderApp('/categories/tv', {
+      items: [projector],
+      replies: { [detailPath]: tooManyRequests }
+    })
+    await user.click(await screen.findByRole('button', { name: /1 store$/ }))
+    expect((await screen.findByRole('alert')).textContent).toContain(
+      'Too many requests. Please wait a minute and try again.'
+    )
   })
 })
 
@@ -555,6 +566,22 @@ describe('states', () => {
     expect(await screen.findByText('Items could not be loaded.')).toBeTruthy()
     expect(screen.queryByText('No items yet.')).toBeNull()
     expect(await checkbox('Projectors')).toBeTruthy()
+  })
+
+  it('asks to wait after too many requests, and works again later', async () => {
+    const replies: Record<string, () => Response> = {}
+    const { user } = renderApp('/categories/tv', { items, replies })
+    expect(await product('Beam One')).toBeTruthy()
+
+    replies[itemsPath] = tooManyRequests
+    await user.click(await checkbox('Projectors'))
+    const message = 'Too many requests. Please wait a minute and try again.'
+    expect(await screen.findByText(message)).toBeTruthy()
+
+    delete replies[itemsPath]
+    await user.click(await checkbox('Televisions'))
+    expect(await product('Wide TV')).toBeTruthy()
+    expect(screen.queryByText(message)).toBeNull()
   })
 
   it('still shows products when only the filters fail', async () => {

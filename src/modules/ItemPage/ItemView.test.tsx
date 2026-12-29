@@ -6,7 +6,7 @@ import {
   makeItem,
   makeOffer
 } from '../../test/catalogData.ts'
-import { serverError } from '../../test/fakeCatalog.ts'
+import { serverError, tooManyRequests } from '../../test/fakeCatalog.ts'
 import { renderApp } from '../../test/renderApp.tsx'
 
 const url = '/categories/tv/items/beam-one'
@@ -167,6 +167,21 @@ describe('ItemView', () => {
     renderApp(url, { replies: { [path]: reply } })
     expect(await screen.findByText('Item could not be loaded.')).toBeTruthy()
     expect(screen.queryByText('Item not found.')).toBeNull()
+  })
+
+  it.each([
+    ['our own limit', tooManyRequests],
+    [
+      'a firewall rule at Cloudflare',
+      () => new Response('<h1>Rate limited</h1>', { status: 429 })
+    ]
+  ])('asks to wait after %s was reached', async (_name, reply) => {
+    renderApp(url, { replies: { [path]: reply } })
+    expect(
+      await screen.findByText(
+        'Too many requests. Please wait a minute and try again.'
+      )
+    ).toBeTruthy()
   })
 
   it('does not ask the catalog about an unknown category', async () => {

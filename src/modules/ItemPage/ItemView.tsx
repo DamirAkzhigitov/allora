@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { isNotFoundError, webUrl } from '../../api/catalog.ts'
 import { useGetItemQuery } from '../../api/catalogApi.ts'
+import { loadErrorMessage } from '../../api/errors.ts'
 import { categories } from '../Home/categories.ts'
 import { OfferPrice } from '../StoreOffers/OfferPrice.tsx'
 import {
@@ -63,7 +64,7 @@ export function ItemView() {
     const message = isError
       ? isNotFoundError(error)
         ? 'Item not found.'
-        : 'Item could not be loaded.'
+        : loadErrorMessage(error, 'Item could not be loaded.')
       : isLoading || isUninitialized
         ? 'Loading item…'
         : 'Item not found.'
