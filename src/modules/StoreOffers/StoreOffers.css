@@ -82,7 +82,7 @@ a.store-offer:focus-visible {
 
 .store-offer-until {
   color: var(--text);
-  font-size: 0.8rem;
+  font-size: 0.8em;
 }
 
 /* A narrow list, on a phone or a grid card, has no room for prices side by side */
@@ -91,6 +91,13 @@ a.store-offer:focus-visible {
     flex-direction: column;
     align-items: flex-end;
     gap: 0;
+  }
+
+  /* An end date with a year takes two lines instead of the store's name */
+  .store-offer-until {
+    max-width: 8em;
+    text-align: right;
+    white-space: normal;
   }
 }
 
@@ -103,12 +110,6 @@ a.store-offer:focus-visible {
 
   .store-offer-logo {
     width: 40px;
-  }
-
-  .store-offer-until {
-    max-width: 6.5em;
-    text-align: right;
-    white-space: normal;
   }
 }
 
