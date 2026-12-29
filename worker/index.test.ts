@@ -5,6 +5,7 @@ import {
   fakeCatalog,
   type FakeCatalogOptions
 } from '../src/test/fakeCatalog.ts'
+import { noLimits } from '../src/test/noLimits.ts'
 import worker from './index.ts'
 
 function open(
@@ -20,7 +21,8 @@ function open(
         return template()
       }
     },
-    CATALOG: { fetch: fakeCatalog(options).fetch }
+    CATALOG: { fetch: fakeCatalog(options).fetch },
+    ...noLimits
   })
   return { response, assetRequests }
 }
@@ -59,6 +61,7 @@ describe('worker', () => {
     )
     expect(JSON.stringify(savedState(page).state)).toContain('Beam One')
     expect(page).not.toMatch(/<!--app-/)
+    expect(page).not.toContain('catalog.internal')
   })
 
   it('passes the filters from the address on', async () => {
@@ -107,7 +110,9 @@ describe('worker', () => {
     })
     const result = await response
     expect(result.status).toBe(200)
-    expect(await result.text()).toContain('Item could not be loaded.')
+    const page = await result.text()
+    expect(page).toContain('Item could not be loaded.')
+    expect(page).not.toContain('catalog.internal')
   })
 
   it.each([404, 503])(

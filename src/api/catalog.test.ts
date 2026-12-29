@@ -192,18 +192,14 @@ describe('itemImageSrc', () => {
 })
 
 describe('apiBase', () => {
-  it('uses the dev API when nothing is configured', () => {
-    vi.stubEnv('VITE_API_URL', undefined)
-    expect(apiBase()).toBe('https://api-dev.agoralane.com')
+  it('uses the name of the private connection on the server', () => {
+    expect(apiBase()).toBe('https://catalog.internal')
   })
 
-  it.each(['http://127.0.0.1:8787', 'http://127.0.0.1:8787/'])(
-    'uses the configured address %s without a trailing slash',
-    (url) => {
-      vi.stubEnv('VITE_API_URL', url)
-      expect(apiBase()).toBe('http://127.0.0.1:8787')
-    }
-  )
+  it('uses the address of the page in the browser', () => {
+    vi.stubGlobal('window', { location: { origin: 'https://shop.test' } })
+    expect(apiBase()).toBe('https://shop.test')
+  })
 })
 
 describe('isNotFoundError', () => {

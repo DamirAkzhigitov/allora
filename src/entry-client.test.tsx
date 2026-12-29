@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import indexHtml from '../index.html?raw'
 import { makeItem } from './test/catalogData.ts'
 import type { FakeCatalogOptions } from './test/fakeCatalog.ts'
+import { noLimits } from './test/noLimits.ts'
 
 const itemsPath = '/api/categories/tv/items/'
 
@@ -22,7 +23,8 @@ async function openServerPage(url: string, options: FakeCatalogOptions) {
   const catalog = fakeCatalog(options)
   const response = await worker.fetch(new Request(`https://shop.test${url}`), {
     ASSETS: { fetch: async () => new Response(indexHtml) },
-    CATALOG: { fetch: catalog.fetch }
+    CATALOG: { fetch: catalog.fetch },
+    ...noLimits
   })
 
   window.history.replaceState(null, '', url)

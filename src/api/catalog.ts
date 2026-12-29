@@ -147,14 +147,16 @@ export function categoryPageSearch(arg: CategoryItemsArg) {
 export type ItemListResponse = {
   items: Item[]
   total: number
-  limit: number | null
+  limit: number
   offset: number
 }
 
+/** The backend answers to this name only. It exists nowhere but in the service binding. */
+export const CATALOG_ORIGIN = 'https://catalog.internal'
+
+/** Browsers ask the storefront's own address, and worker/api.ts passes it on. */
 export function apiBase() {
-  const configured = import.meta.env.VITE_API_URL
-  if (configured) return configured.replace(/\/$/, '')
-  return 'https://api-dev.agoralane.com'
+  return typeof window === 'undefined' ? CATALOG_ORIGIN : window.location.origin
 }
 
 type CatalogFetch = (

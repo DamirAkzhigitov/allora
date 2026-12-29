@@ -2,7 +2,7 @@
 import { fireEvent, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { makeItem } from '../../test/catalogData.ts'
-import { serverError } from '../../test/fakeCatalog.ts'
+import { serverError, tooManyRequests } from '../../test/fakeCatalog.ts'
 import { renderApp } from '../../test/renderApp.tsx'
 
 const url = '/categories/tv/items/beam-one'
@@ -96,6 +96,15 @@ describe('ItemView', () => {
     renderApp(url, { replies: { [path]: reply } })
     expect(await screen.findByText('Item could not be loaded.')).toBeTruthy()
     expect(screen.queryByText('Item not found.')).toBeNull()
+  })
+
+  it('asks to wait after too many requests', async () => {
+    renderApp(url, { replies: { [path]: tooManyRequests } })
+    expect(
+      await screen.findByText(
+        'Too many requests. Please wait a minute and try again.'
+      )
+    ).toBeTruthy()
   })
 
   it('does not ask the catalog about an unknown category', async () => {

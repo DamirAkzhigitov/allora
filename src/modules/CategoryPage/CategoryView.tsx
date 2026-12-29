@@ -32,6 +32,7 @@ import {
   useGetCategoryFiltersQuery,
   useGetCategoryItemsQuery
 } from '../../api/catalogApi.ts'
+import { loadErrorMessage } from '../../api/errors.ts'
 import { categories } from '../Home/categories.ts'
 import { findDealUrl } from '../ItemPage/findDeal.ts'
 import {
@@ -359,8 +360,15 @@ export function CategoryView() {
     {}
   )
   const query = categoryItemsArg(category?.id ?? '', searchParams)
-  const { currentData, data, isError, isFetching, isSuccess, isUninitialized } =
-    useGetCategoryItemsQuery(query, { skip: !category })
+  const {
+    currentData,
+    data,
+    error,
+    isError,
+    isFetching,
+    isSuccess,
+    isUninitialized
+  } = useGetCategoryItemsQuery(query, { skip: !category })
   const filtersQuery = useGetCategoryFiltersQuery(category?.id ?? '', {
     skip: !category
   })
@@ -680,7 +688,9 @@ export function CategoryView() {
             </div>
           </div>
           {isError ? (
-            <p className="page-missing">Items could not be loaded.</p>
+            <p className="page-missing">
+              {loadErrorMessage(error, 'Items could not be loaded.')}
+            </p>
           ) : null}
           {(isFetching || isUninitialized) && items.length === 0 ? (
             <p className="category-status">Loading items…</p>

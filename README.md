@@ -15,10 +15,30 @@ The app runs in the Cloudflare Vite dev server on http://localhost:5173. Server 
 local `allora-backend-dev` Worker. The two find each other through `CLOUDFLARE_DEV_REGISTRY_PATH`, which both `dev`
 scripts set to `../.dev-registry`, so keep `frontend/` and `backend/` side by side.
 
-Requests made in the browser go to `VITE_API_URL`, or to https://api-dev.agoralane.com when it is not set. To use the
-local backend there too, copy `.env.example` to `.env`.
+The browser asks the storefront's own address for products, for example http://localhost:5173/api/health/. The
+storefront Worker passes those requests on to the backend, see [API](#api). There is no address to configure: an old
+`.env` with `VITE_API_URL` has no effect and can be deleted.
 
-`pnpm run preview:cf` builds the app and serves the result locally. It needs the backend as well.
+To work without the backend and its remote database, run `pnpm run stub` instead of the backend. It serves the made-up
+products of the end-to-end tests from `e2e/stub`. Run one or the other, both use the same Worker name.
+
+`pnpm run preview:cf` builds the app and serves the result locally. It needs the backend or the stub as well.
+
+## API
+
+The backend has no public address. `worker/api.ts` is the only way in, for browsers now and for the apps later:
+
+- Only the methods and paths in its `ROUTES` list are passed on. A new backend route stays private until it is added
+  there.
+- Requests are passed on without the visitor's headers, and answers are sent without the backend's headers. Nothing is
+  cached.
+- Each visitor may send 120 read requests and 10 live checks a minute. A list counts once for every 20 products asked
+  for, so `limit=100` counts as 5. Over the limit the answer is 429, and the page asks the visitor to wait a minute.
+- A visitor is an IPv4 address or an IPv6 /64 network. Requests without an address share one limit.
+- Opening pages is not limited here, so search engines can read everything.
+
+The limits are in `cloudflare.config.ts` and also work locally. Cloudflare counts them separately in each of its
+locations, and not exactly. `backend/plans/protect-catalog-api.md` explains the design.
 
 ## Checks
 
@@ -58,10 +78,10 @@ pnpm run test:e2e
 ```
 
 This builds the app, serves it with `vite preview` and opens it in Chromium. The backend is not needed: `e2e/stub` is a
-small local catalog with made-up products, used by both server rendering and the browser. A test fails if the page logs
-an error or calls any other host.
+small local catalog with made-up products. A test fails if the page logs an error or calls any other host. Each test is
+a new visitor, so that the tests do not use up each other's request limit.
 
-The tests use ports 4273 and 4287, so a running dev server can stay open. They replace the build in
+The tests use ports 4273 and 4287, so a running dev server can stay open. Stop `pnpm run stub`, which uses 4287 too. They replace the build in
 `.cloudflare/output`. After a failure, `pnpm exec playwright show-report` opens the report with traces.
 
 They run on pull requests, not in the git hooks.
@@ -81,8 +101,12 @@ Production publishes the coming-soon page to https://agoralane.com/:
 pnpm run deploy
 ```
 
-The Marketplace app is deployed to https://dev.agoralane.com/ and calls https://api-dev.agoralane.com:
+The Marketplace app is deployed to https://dev.agoralane.com/ and reaches the `allora-backend-dev` Worker through its
+`CATALOG` binding:
 
 ```bash
 pnpm run deploy:dev
 ```
+
+When the app replaces the coming-soon page, the production part of `cloudflare.config.ts` needs the same bindings:
+`CATALOG` pointing to `allora-backend`, and `API_LIMIT` and `CHECK_LIMIT` with namespace numbers of their own.

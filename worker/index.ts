@@ -1,12 +1,9 @@
 import { setCatalogFetch } from '../src/api/catalog.ts'
 import { applyDocumentMeta, render } from '../src/entry-server'
+import { handleApi, isApiPath, type ApiEnv } from './api.ts'
 
 type Assets = {
   fetch(input: Request | URL): Promise<Response>
-}
-
-type Catalog = {
-  fetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response>
 }
 
 function stateScript(state: unknown) {
@@ -15,9 +12,11 @@ function stateScript(state: unknown) {
 }
 
 export default {
-  async fetch(request: Request, env: { ASSETS: Assets; CATALOG: Catalog }) {
-    setCatalogFetch((input, init) => env.CATALOG.fetch(input, init))
+  async fetch(request: Request, env: ApiEnv & { ASSETS: Assets }) {
     const url = new URL(request.url)
+    if (isApiPath(url.pathname)) return handleApi(request, env)
+
+    setCatalogFetch((input, init) => env.CATALOG.fetch(input, init))
     const templateResponse = await env.ASSETS.fetch(new URL('/index.html', url))
     if (!templateResponse.ok) {
       return new Response('Not found', { status: templateResponse.status })

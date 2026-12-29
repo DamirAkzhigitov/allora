@@ -8,7 +8,6 @@ const env = {
   CLOUDFLARE_DEV_REGISTRY_PATH: fileURLToPath(
     new URL('./node_modules/.tmp/e2e-dev-registry', import.meta.url)
   ),
-  VITE_API_URL: STUB_URL,
   CLOUDFLARE_CF_FETCH_ENABLED: 'false'
 }
 
