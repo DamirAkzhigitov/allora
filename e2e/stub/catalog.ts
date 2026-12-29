@@ -3,9 +3,10 @@ import type {
   FiltersResponse,
   Item,
   ItemDetail,
-  ItemListResponse
+  ItemListResponse,
+  Offer
 } from '../../src/api/catalog.ts'
-import { STUB_URL } from '../addresses.ts'
+import { APP_URL, STUB_URL } from '../addresses.ts'
 
 type Subcategory = FiltersResponse['subcategories'][number]
 
@@ -87,25 +88,57 @@ const TV_SUBCATEGORIES: Subcategory[] = [
   }
 ]
 
+/** Stores by letter. C has no logo, and `-` is a store that has not agreed. */
+type StoreLetter = 'A' | 'B' | 'C' | '-'
+
+/** Far enough ahead for the discount to run in every test. */
+const SALE_ENDS_AT = '2099-12-31T22:00:00Z'
+
+/** A third number is the old price of a discount. */
+type StoreRow = [letter: StoreLetter, price: number, oldPrice?: number]
+
+/** Logos and store pages are the real demo files, served by the app. */
+function storeOffer([letter, price, oldPrice]: StoreRow, id: string): Offer {
+  const common = {
+    price: price.toFixed(2),
+    currency: 'EUR',
+    oldPrice: oldPrice?.toFixed(2) ?? null,
+    saleEndsAt: oldPrice ? SALE_ENDS_AT : null
+  }
+  if (letter === '-') return { ref: null, store: null, url: null, ...common }
+  const key = letter.toLowerCase()
+  return {
+    ref: `${id}-${key}`,
+    store: {
+      name: `Demo Store ${letter}`,
+      logo:
+        letter === 'C' ? null : `${APP_URL}/demo-stores/demo-store-${key}.svg`
+    },
+    url: `${APP_URL}/demo-stores/store.html?store=${key}&product=${id}&utm_source=agoralane&utm_medium=referral`,
+    ...common
+  }
+}
+
+/** `stores` has the stores with the product in stock, cheapest first. */
 function tvItem(
   id: string,
   fields: Pick<Item, 'subcategoryId' | 'title' | 'brand' | 'specs' | 'image'>,
-  prices: string[],
-  inStock: boolean
+  stores: StoreRow[]
 ): ItemDetail {
+  const offers = stores.map((store) => storeOffer(store, id))
   return {
     ...fields,
     id,
     categoryId: 'tv',
     detail: `${fields.title}, a made-up product for tests`,
-    available: inStock && prices.length > 0,
-    fromPrice: prices[0] ?? null,
-    fromCurrency: prices.length > 0 ? 'EUR' : null,
-    offers: prices.map((price) => ({
-      price,
-      currency: 'EUR',
-      available: inStock
-    }))
+    available: offers.length > 0,
+    fromPrice: offers[0]?.price ?? null,
+    fromCurrency: offers[0]?.currency ?? null,
+    fromOldPrice: offers[0]?.oldPrice ?? null,
+    fromSaleEndsAt: offers[0]?.saleEndsAt ?? null,
+    storeCount: offers.length,
+    hasStoreLink: offers.some((offer) => offer.url !== null),
+    offers
   }
 }
 
@@ -117,7 +150,11 @@ function twoDigits(value: number) {
   return String(value).padStart(2, '0')
 }
 
-/** 16 televisions: every 4th is out of stock, every 3rd has no Bluetooth. */
+/**
+ * 16 televisions in four stores: every 4th is out of stock, every 3rd has no
+ * Bluetooth. TV 02 has a discount in its cheapest store and in another one, TV 03
+ * only in a store that is not the cheapest.
+ */
 const televisions = numbered(16).map((n) =>
   tvItem(
     `testvision-${twoDigits(n)}`,
@@ -131,12 +168,21 @@ const televisions = numbered(16).map((n) =>
         features: n % 3 === 0 ? ['wifi'] : ['wifi', 'bluetooth']
       }
     },
-    [`${200 + n * 10}.00`, `${220 + n * 10}.00`],
-    n % 4 !== 0
+    n % 4 === 0
+      ? []
+      : [
+          ['B', 200 + n * 10, n === 2 ? 1299 : undefined],
+          ['-', 210 + n * 10],
+          ['A', 220 + n * 10, n === 2 || n === 3 ? 320 : undefined],
+          ['C', 230 + n * 10]
+        ]
   )
 )
 
-/** 10 projectors. The last one has no price and no brightness. */
+/**
+ * 10 projectors in one store each. For even numbers that store has not agreed
+ * to be named. The last one is out of stock and has no brightness.
+ */
 const projectors = numbered(10).map((n) =>
   tvItem(
     `mockbeam-${twoDigits(n)}`,
@@ -151,8 +197,7 @@ const projectors = numbered(10).map((n) =>
         portable: n <= 4
       }
     },
-    n === 10 ? [] : [`${1000 - n * 50}.00`],
-    true
+    n === 10 ? [] : [[n % 2 === 0 ? '-' : 'A', 1000 - n * 50]]
   )
 )
 
@@ -290,9 +335,7 @@ function listItems(
   const sort = search.get('sort')
   if (sort) items = sortItems(items, sort, attributes)
 
-  const rawLimit = search.get('limit')
-  const limit =
-    rawLimit === null ? null : integerParam('limit', rawLimit, 1, 100)
+  const limit = integerParam('limit', search.get('limit') ?? '', 1, 100)
   const offset = integerParam(
     'offset',
     search.get('offset') ?? '0',
@@ -300,7 +343,7 @@ function listItems(
     Number.MAX_SAFE_INTEGER
   )
 
-  const page = items.slice(offset, limit === null ? undefined : offset + limit)
+  const page = items.slice(offset, offset + limit)
   return {
     // Lists come without offers. JSON leaves out undefined values.
     items: page.map((item) => ({ ...item, offers: undefined })),
@@ -318,9 +361,21 @@ function json(body: unknown, status = 200): StubResponse {
 
 const notFound = () => json({ detail: 'Not found.' }, 404)
 
-export function catalogResponse(method: string, url: URL): StubResponse {
+/** Every count the app passed on, in order. The tests read them at /counts. */
+const counts: unknown[] = []
+
+export function catalogResponse(
+  method: string,
+  url: URL,
+  body: string
+): StubResponse {
+  if (method === 'POST' && url.pathname === '/api/counts/') {
+    counts.push(JSON.parse(body))
+    return { status: 204, contentType: 'application/json', body: '' }
+  }
   if (method !== 'GET') return json({ detail: 'Method not allowed.' }, 405)
   if (url.pathname === '/api/health/') return json({ status: 'ok' })
+  if (url.pathname === '/counts') return json(counts)
   if (url.pathname === '/images/television.svg') {
     return {
       status: 200,

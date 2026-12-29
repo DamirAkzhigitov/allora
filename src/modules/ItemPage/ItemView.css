@@ -17,3 +17,42 @@
   max-height: 320px;
   object-fit: contain;
 }
+
+.item-stores {
+  max-width: 620px;
+  margin: 0 0 var(--space-5);
+}
+
+.item-stores h2 {
+  margin: 0 0 var(--space-3);
+  color: var(--text-h);
+  font-size: 1.35rem;
+}
+
+/* The price in the heading keeps the heading's weight */
+.item-stores h2 strong {
+  font-weight: inherit;
+  white-space: nowrap;
+}
+
+.item-stores-count {
+  white-space: nowrap;
+}
+
+.item-stores > .item-stores-until {
+  margin: calc(-1 * var(--space-2)) 0 var(--space-3);
+}
+
+.item-stores > p {
+  margin: var(--space-3) 0 0;
+  color: var(--text);
+  font-size: 0.9rem;
+}
+
+.item-stores > .item-stores-order {
+  margin: 0 0 var(--space-2);
+}
+
+.item-stores .store-offers + .find-deal {
+  margin-top: var(--space-3);
+}

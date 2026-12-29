@@ -20,7 +20,7 @@ const reserved = ['limit', 'offset', 'subcategory', 'sort', 'available']
 
 /** Why the real API would answer 400, or undefined when the query is fine. */
 function queryProblem(query: URLSearchParams, filters: FiltersResponse) {
-  const limit = query.get('limit') ?? '1'
+  const limit = query.get('limit') ?? ''
   if (!/^\d+$/.test(limit) || Number(limit) < 1 || Number(limit) > 100)
     return `limit ${limit}`
   const offset = query.get('offset') ?? '0'
@@ -122,13 +122,9 @@ export function fakeCatalog({
         (!available || String(item.available) === available)
     )
     const offset = Number(searchParams.get('offset'))
-    const limit = searchParams.has('limit')
-      ? Number(searchParams.get('limit'))
-      : null
+    const limit = Number(searchParams.get('limit'))
     const body: ItemListResponse = {
-      items: matching
-        .slice(offset, limit === null ? undefined : offset + limit)
-        .map(listItem),
+      items: matching.slice(offset, offset + limit).map(listItem),
       total: matching.length,
       limit,
       offset
@@ -159,4 +155,8 @@ export function fakeCatalog({
 
 export function serverError() {
   return Response.json({ detail: 'Server error.' }, { status: 500 })
+}
+
+export function tooManyRequests() {
+  return Response.json({ detail: 'Too many requests.' }, { status: 429 })
 }

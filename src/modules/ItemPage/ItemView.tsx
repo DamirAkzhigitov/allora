@@ -1,16 +1,26 @@
+import { IconArrowRight } from '@tabler/icons-react'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
-import { isNotFoundError, itemImageSrc } from '../../api/catalog.ts'
-import { useGetItemQuery } from '../../api/catalogApi.ts'
+import { isNotFoundError, webUrl } from '../../api/catalog.ts'
+import {
+  useGetCategoryFiltersQuery,
+  useGetItemQuery
+} from '../../api/catalogApi.ts'
+import { countFindDeal, countStoreClick } from '../../api/counts.ts'
+import { loadErrorMessage } from '../../api/errors.ts'
+import { itemSpecs } from '../CategoryPage/itemFormat.ts'
 import { categories } from '../Home/categories.ts'
+import { OfferPrice } from '../StoreOffers/OfferPrice.tsx'
+import {
+  ORDER_NOTE,
+  PRICE_NOTE,
+  saleEndText,
+  storeCountText
+} from '../StoreOffers/priceText.ts'
+import { StoreOffers } from '../StoreOffers/StoreOffers.tsx'
+import { useCountShown } from '../StoreOffers/useCountShown.ts'
 import { findDealUrl } from './findDeal.ts'
 import './ItemView.css'
-
-function formatSpec(value: unknown) {
-  if (Array.isArray(value)) return value.join(', ')
-  if (typeof value === 'boolean') return value ? 'Yes' : 'No'
-  return String(value)
-}
 
 function ItemMedia({ src, alt }: { src: string; alt: string }) {
   const [failedSrc, setFailedSrc] = useState('')
@@ -29,6 +39,7 @@ export function ItemView() {
   const {
     data: item,
     error,
+    fulfilledTimeStamp: loadedAt,
     isError,
     isLoading,
     isUninitialized
@@ -36,6 +47,13 @@ export function ItemView() {
     { categoryId: category?.id ?? '', itemId },
     { skip: !category }
   )
+  // Only the filters know the labels and units of specs. They are here already when
+  // the page comes from the server or the shopper comes from the category.
+  const hasSpecs = Boolean(item && Object.keys(item.specs).length > 0)
+  const { data: filters } = useGetCategoryFiltersQuery(category?.id ?? '', {
+    skip: !category || !hasSpecs
+  })
+  useCountShown(item)
 
   if (!category) {
     return (
@@ -54,7 +72,7 @@ export function ItemView() {
     const message = isError
       ? isNotFoundError(error)
         ? 'Item not found.'
-        : 'Item could not be loaded.'
+        : loadErrorMessage(error, 'Item could not be loaded.')
       : isLoading || isUninitialized
         ? 'Loading item…'
         : 'Item not found.'
@@ -70,50 +88,80 @@ export function ItemView() {
     )
   }
 
+  const saleEnd = item.fromOldPrice
+    ? saleEndText(item.fromSaleEndsAt, loadedAt)
+    : null
+
   return (
     <main className="page">
       <Link className="page-back" to={`/categories/${category.id}`}>
         {category.title}
       </Link>
-      <ItemMedia src={itemImageSrc(item.image)} alt={item.title} />
+      <ItemMedia src={webUrl(item.image)} alt={item.title} />
       <header className="page-header">
         <h1>{item.title}</h1>
         {item.brand ? <p>{item.brand}</p> : null}
         {item.detail ? <p>{item.detail}</p> : null}
       </header>
-      <p className="page-note">
-        Marketplace does not sell this product. Prices are indicative and may
-        change.
-      </p>
-      <a
-        className="find-deal"
-        href={findDealUrl(item)}
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        Find deal
-      </a>
-      {Object.keys(item.specs).length > 0 ? (
+      <section className="item-stores" aria-labelledby="item-stores-title">
+        <h2 id="item-stores-title">
+          {item.fromPrice ? (
+            <>
+              From{' '}
+              <OfferPrice
+                price={item.fromPrice}
+                currency={item.fromCurrency}
+                oldPrice={item.fromOldPrice}
+              />{' '}
+              <span className="item-stores-count">
+                · {storeCountText(item.storeCount)}
+              </span>
+            </>
+          ) : (
+            'Not in stock right now'
+          )}
+        </h2>
+        {saleEnd ? (
+          <p className="item-stores-until">Discount {saleEnd}</p>
+        ) : null}
+        {item.offers.length > 0 ? (
+          <>
+            <p className="item-stores-order">{ORDER_NOTE}</p>
+            <StoreOffers
+              offers={item.offers}
+              loadedAt={loadedAt}
+              label="Stores that have this product"
+              note={`${PRICE_NOTE} Marketplace does not sell this product, and the prices shown are indicative.`}
+              onStoreClick={(offer) => countStoreClick(item, offer)}
+            />
+          </>
+        ) : null}
+        {item.hasStoreLink ? null : (
+          <a
+            className="find-deal"
+            href={findDealUrl(item)}
+            target="_blank"
+            rel="noopener noreferrer"
+            {...countFindDeal(item)}
+          >
+            Find deal
+            <IconArrowRight size={16} stroke={2} aria-hidden="true" />
+          </a>
+        )}
+        {item.offers.length > 0 ? null : (
+          <p>Marketplace does not sell this product.</p>
+        )}
+      </section>
+      {hasSpecs ? (
         <ul className="page-list">
-          {Object.entries(item.specs).map(([key, value]) => (
+          {itemSpecs(item, filters).map(({ key, label, value }) => (
             <li key={key}>
-              <h2>{key}</h2>
-              <p>{formatSpec(value)}</p>
+              <h2>{label}</h2>
+              <p>{value}</p>
             </li>
           ))}
         </ul>
       ) : null}
-      {item.offers.length === 0 ? <p>No prices yet.</p> : null}
-      <ul className="page-list">
-        {item.offers.map((offer, index) => (
-          <li key={`${offer.currency}-${offer.price}-${index}`}>
-            <h2>
-              {offer.price} {offer.currency}
-            </h2>
-            <p>{offer.available ? 'Available' : 'Unavailable'}</p>
-          </li>
-        ))}
-      </ul>
     </main>
   )
 }

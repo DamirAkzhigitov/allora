@@ -16,13 +16,13 @@ import {
   IconWifi,
   type Icon
 } from '@tabler/icons-react'
-import { useState, type ReactNode } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import {
   CATEGORY_PAGE_SIZE,
   categoryItemsArg,
   categoryPageSearch,
-  itemImageSrc,
+  webUrl,
   type Attribute,
   type CategoryItemsArg,
   type FiltersResponse,
@@ -30,10 +30,21 @@ import {
 } from '../../api/catalog.ts'
 import {
   useGetCategoryFiltersQuery,
-  useGetCategoryItemsQuery
+  useGetCategoryItemsQuery,
+  useGetItemQuery
 } from '../../api/catalogApi.ts'
+import { countFindDeal, countStoreClick } from '../../api/counts.ts'
+import { loadErrorMessage } from '../../api/errors.ts'
 import { categories } from '../Home/categories.ts'
 import { findDealUrl } from '../ItemPage/findDeal.ts'
+import { OfferPrice } from '../StoreOffers/OfferPrice.tsx'
+import {
+  PRICE_NOTE,
+  saleEndText,
+  storeCountText
+} from '../StoreOffers/priceText.ts'
+import { StoreOffers } from '../StoreOffers/StoreOffers.tsx'
+import { useCountShown } from '../StoreOffers/useCountShown.ts'
 import {
   formatOption,
   itemHighlights,
@@ -245,7 +256,7 @@ function AttributeFilter({
 function CategoryItemMedia({ item, href }: { item: Item; href: string }) {
   const initial =
     (item.brand || item.title).trim().charAt(0).toUpperCase() || '•'
-  const src = itemImageSrc(item.image)
+  const src = webUrl(item.image)
   const [failedSrc, setFailedSrc] = useState('')
   const showImage = Boolean(src) && failedSrc !== src
 
@@ -269,16 +280,40 @@ function CategoryCard({
   item,
   categoryId,
   filters,
-  view
+  view,
+  loadedAt
 }: {
   item: Item
   categoryId: string
   filters: FiltersResponse | undefined
   view: ViewMode
+  /** When the list of products was loaded. */
+  loadedAt: number | undefined
 }) {
   const href = `/categories/${categoryId}/items/${item.id}`
   const tags = itemTags(item)
   const highlights = itemHighlights(item, filters)
+  const [storeList, setStoreList] = useState<'unopened' | 'open' | 'closed'>(
+    'unopened'
+  )
+  const storeListId = useId()
+  // The list of products comes without stores, so they load on the first open
+  const stores = useGetItemQuery(
+    { categoryId, itemId: item.id },
+    { skip: storeList === 'unopened' }
+  )
+  // Once loaded, "From" has to match the list, even if the price just changed
+  const {
+    fromPrice,
+    fromCurrency,
+    fromOldPrice,
+    fromSaleEndsAt,
+    storeCount,
+    hasStoreLink
+  } = stores.data ?? item
+  const saleEnd = fromOldPrice ? saleEndText(fromSaleEndsAt, loadedAt) : null
+  const storesOpen = storeList === 'open' && fromPrice !== null
+  useCountShown(storesOpen ? stores.data : undefined)
 
   return (
     <li
@@ -313,38 +348,76 @@ function CategoryCard({
         ) : null}
       </div>
       <div className="category-item-buy">
-        {item.fromPrice ? (
-          <p className="category-item-price">
-            <span>From</span>
-            <strong>
-              {item.fromPrice} {item.fromCurrency}
-            </strong>
-          </p>
+        {fromPrice !== null ? (
+          <button
+            type="button"
+            className={
+              fromOldPrice
+                ? 'category-item-from category-item-from--sale'
+                : 'category-item-from'
+            }
+            aria-expanded={storesOpen}
+            aria-controls={storesOpen ? storeListId : undefined}
+            onClick={() => setStoreList(storesOpen ? 'closed' : 'open')}
+          >
+            <span className="category-item-price">
+              From{' '}
+              <OfferPrice
+                price={fromPrice}
+                currency={fromCurrency}
+                oldPrice={fromOldPrice}
+              />
+              {saleEnd ? (
+                <>
+                  {' '}
+                  <span className="category-item-until">{saleEnd}</span>
+                </>
+              ) : null}
+            </span>{' '}
+            <span className="category-item-dot">·</span>{' '}
+            <span className="category-item-count">
+              {storeCountText(storeCount)}
+              <Chevron open={storesOpen} />
+            </span>
+          </button>
         ) : (
-          <p className="category-item-price">
-            <span>From</span>
-            <strong>No price yet</strong>
-          </p>
+          <p className="category-item-stock">Not in stock right now</p>
         )}
-        <p
-          className={
-            item.available
-              ? 'category-item-stock is-available'
-              : 'category-item-stock'
-          }
-        >
-          {item.available ? 'Available' : 'Unavailable'}
-        </p>
-        <a
-          className="find-deal"
-          href={findDealUrl(item)}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Find deal
-          <IconArrowRight size={16} stroke={2} aria-hidden="true" />
-        </a>
+        {hasStoreLink ? null : (
+          <a
+            className="find-deal"
+            href={findDealUrl(item)}
+            target="_blank"
+            rel="noopener noreferrer"
+            {...countFindDeal(item)}
+          >
+            Find deal
+            <IconArrowRight size={16} stroke={2} aria-hidden="true" />
+          </a>
+        )}
       </div>
+      {storesOpen ? (
+        <div id={storeListId} className="category-item-stores">
+          {stores.data ? (
+            <StoreOffers
+              offers={stores.data.offers}
+              loadedAt={loadedAt}
+              label={`Stores that have ${item.title}`}
+              note={PRICE_NOTE}
+              onStoreClick={(offer) => countStoreClick(item, offer)}
+            />
+          ) : stores.isError && !stores.isFetching ? (
+            <p role="alert">
+              {loadErrorMessage(stores.error, 'Stores could not be loaded.')}{' '}
+              <button type="button" onClick={() => void stores.refetch()}>
+                Try again
+              </button>
+            </p>
+          ) : (
+            <p role="status">Loading stores…</p>
+          )}
+        </div>
+      ) : null}
     </li>
   )
 }
@@ -359,8 +432,16 @@ export function CategoryView() {
     {}
   )
   const query = categoryItemsArg(category?.id ?? '', searchParams)
-  const { currentData, data, isError, isFetching, isSuccess, isUninitialized } =
-    useGetCategoryItemsQuery(query, { skip: !category })
+  const {
+    currentData,
+    data,
+    error,
+    fulfilledTimeStamp,
+    isError,
+    isFetching,
+    isSuccess,
+    isUninitialized
+  } = useGetCategoryItemsQuery(query, { skip: !category })
   const filtersQuery = useGetCategoryFiltersQuery(category?.id ?? '', {
     skip: !category
   })
@@ -515,7 +596,7 @@ export function CategoryView() {
 
   return (
     <main className="page category-page">
-      <h1 className="category-sr-only">
+      <h1 className="sr-only">
         {selectedSubcategory?.title ?? category.title}
       </h1>
       <button
@@ -680,7 +761,9 @@ export function CategoryView() {
             </div>
           </div>
           {isError ? (
-            <p className="page-missing">Items could not be loaded.</p>
+            <p className="page-missing">
+              {loadErrorMessage(error, 'Items could not be loaded.')}
+            </p>
           ) : null}
           {(isFetching || isUninitialized) && items.length === 0 ? (
             <p className="category-status">Loading items…</p>
@@ -702,6 +785,7 @@ export function CategoryView() {
                 categoryId={category.id}
                 filters={filters}
                 view={view}
+                loadedAt={fulfilledTimeStamp}
               />
             ))}
           </ul>

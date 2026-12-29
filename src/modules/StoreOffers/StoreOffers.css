@@ -1,0 +1,132 @@
+.store-offers {
+  container-type: inline-size;
+}
+
+.store-offers ul {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  list-style: none;
+}
+
+.store-offers li + li {
+  border-top: 1px solid var(--border);
+}
+
+.store-offer {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  color: var(--text-h);
+  line-height: 1.35;
+  text-decoration: none;
+}
+
+a.store-offer:hover {
+  background: var(--code-bg);
+}
+
+a.store-offer:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* Stays white in the dark theme: most logos are drawn for a white page */
+.store-offer-logo {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 56px;
+  height: 36px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: #fff;
+  color: #4b5563;
+  font-weight: 700;
+}
+
+.store-offer-logo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.store-offer-name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.store-offer-price {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.store-offer-amounts {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.store-offer-until {
+  color: var(--text);
+  font-size: 0.8em;
+}
+
+/* A narrow list, on a phone or a grid card, has no room for prices side by side */
+@container (max-width: 480px) {
+  .store-offer-amounts {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0;
+  }
+
+  /* An end date with a year takes two lines instead of the store's name */
+  .store-offer-until {
+    max-width: 8em;
+    text-align: right;
+    white-space: normal;
+  }
+}
+
+/* The narrowest phones: keep room for the store's name */
+@container (max-width: 320px) {
+  .store-offer {
+    gap: var(--space-2);
+    padding: var(--space-2);
+  }
+
+  .store-offer-logo {
+    width: 40px;
+  }
+}
+
+.store-offer > svg {
+  flex: none;
+  color: var(--text);
+}
+
+/* Keeps prices in line when only some rows have the link icon */
+.store-offers ul:has(a) div.store-offer::after {
+  flex: none;
+  width: 16px;
+  content: '';
+}
+
+.store-offers-note {
+  margin: var(--space-2) 0 0;
+  color: var(--text);
+  font-size: 0.9rem;
+}

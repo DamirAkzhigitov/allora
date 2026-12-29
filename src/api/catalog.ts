@@ -1,7 +1,17 @@
-type Offer = {
+/** One store that has the product in stock. */
+export type Offer = {
+  /** Names this row when a click on it is counted. Null when there is no link. */
+  ref: string | null
+  /** Null until the store agrees to be named. */
+  store: { name: string; logo: string | null } | null
+  /** The product page in that store. */
+  url: string | null
   price: string
   currency: string
-  available: boolean
+  /** The store's regular price, only while its discount runs. */
+  oldPrice: string | null
+  /** When that discount ends, if the store says. */
+  saleEndsAt: string | null
 }
 
 export type Item = {
@@ -14,16 +24,26 @@ export type Item = {
   specs: Record<string, unknown>
   image: string
   available: boolean
+  /** The cheapest price in stock, null when no store has the product. */
   fromPrice: string | null
   fromCurrency: string | null
+  /** The discount of the store behind fromPrice. */
+  fromOldPrice: string | null
+  fromSaleEndsAt: string | null
+  /** How many stores have the product in stock. */
+  storeCount: number
+  /** Whether at least one of those stores can be opened. */
+  hasStoreLink: boolean
 }
 
-export function itemImageSrc(image: string | undefined) {
-  const value = image?.trim() ?? ''
+/** An http(s) address from the catalog, or an empty string for anything else. */
+export function webUrl(address: string | null | undefined) {
+  const value = address?.trim() ?? ''
   return /^https?:\/\//i.test(value) ? value : ''
 }
 
 export type ItemDetail = Item & {
+  /** In stock only, cheapest first, so the first price equals fromPrice. */
   offers: Offer[]
 }
 
@@ -147,14 +167,16 @@ export function categoryPageSearch(arg: CategoryItemsArg) {
 export type ItemListResponse = {
   items: Item[]
   total: number
-  limit: number | null
+  limit: number
   offset: number
 }
 
+/** The backend answers to this name only. It exists nowhere but in the service binding. */
+export const CATALOG_ORIGIN = 'https://catalog.internal'
+
+/** Browsers ask the storefront's own address, and worker/api.ts passes it on. */
 export function apiBase() {
-  const configured = import.meta.env.VITE_API_URL
-  if (configured) return configured.replace(/\/$/, '')
-  return 'https://api-dev.agoralane.com'
+  return typeof window === 'undefined' ? CATALOG_ORIGIN : window.location.origin
 }
 
 type CatalogFetch = (

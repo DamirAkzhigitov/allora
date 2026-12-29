@@ -5,7 +5,7 @@ import {
   categoryItemsArg,
   categoryPageSearch,
   isNotFoundError,
-  itemImageSrc
+  webUrl
 } from './catalog.ts'
 
 function read(query: string) {
@@ -163,16 +163,16 @@ describe('URL to filters and back', () => {
   })
 })
 
-describe('itemImageSrc', () => {
+describe('webUrl', () => {
   it.each(['https://img.test/a.webp', 'http://img.test/a.webp', 'HTTPS://A.B'])(
     'accepts %s',
     (url) => {
-      expect(itemImageSrc(url)).toBe(url)
+      expect(webUrl(url)).toBe(url)
     }
   )
 
   it('trims spaces around the address', () => {
-    expect(itemImageSrc('  https://img.test/a.webp\n')).toBe(
+    expect(webUrl('  https://img.test/a.webp\n')).toBe(
       'https://img.test/a.webp'
     )
   })
@@ -187,23 +187,19 @@ describe('itemImageSrc', () => {
     'data:image/png;base64,AA',
     'see https://img.test/a.webp'
   ])('rejects %j', (value) => {
-    expect(itemImageSrc(value)).toBe('')
+    expect(webUrl(value)).toBe('')
   })
 })
 
 describe('apiBase', () => {
-  it('uses the dev API when nothing is configured', () => {
-    vi.stubEnv('VITE_API_URL', undefined)
-    expect(apiBase()).toBe('https://api-dev.agoralane.com')
+  it('uses the name of the private connection on the server', () => {
+    expect(apiBase()).toBe('https://catalog.internal')
   })
 
-  it.each(['http://127.0.0.1:8787', 'http://127.0.0.1:8787/'])(
-    'uses the configured address %s without a trailing slash',
-    (url) => {
-      vi.stubEnv('VITE_API_URL', url)
-      expect(apiBase()).toBe('http://127.0.0.1:8787')
-    }
-  )
+  it('uses the address of the page in the browser', () => {
+    vi.stubGlobal('window', { location: { origin: 'https://shop.test' } })
+    expect(apiBase()).toBe('https://shop.test')
+  })
 })
 
 describe('isNotFoundError', () => {

@@ -39,6 +39,12 @@ export async function render(url: string) {
     ? categories.find((entry) => entry.id === route.categoryId)
     : undefined
 
+  if (category) {
+    // The product page takes the labels of its specs from the filters
+    store.dispatch(
+      catalogApi.endpoints.getCategoryFilters.initiate(category.id)
+    )
+  }
   if (category && route?.itemId) {
     store.dispatch(
       catalogApi.endpoints.getItem.initiate({
@@ -47,9 +53,6 @@ export async function render(url: string) {
       })
     )
   } else if (category) {
-    store.dispatch(
-      catalogApi.endpoints.getCategoryFilters.initiate(category.id)
-    )
     store.dispatch(
       catalogApi.endpoints.getCategoryItems.initiate(
         categoryItemsArg(category.id, route?.search ?? new URLSearchParams())

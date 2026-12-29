@@ -1,11 +1,12 @@
 import { Link } from 'react-router'
+import { ORDER_NOTE, PRICE_NOTE } from '../StoreOffers/priceText.ts'
 
 export function HowItWorksView() {
   return (
     <main className="page">
       <header className="page-header">
         <h1>How it works</h1>
-        <p>Three steps from the catalog to a web search.</p>
+        <p>Three steps from the catalog to a store.</p>
       </header>
       <ol className="page-steps">
         <li>
@@ -18,15 +19,20 @@ export function HowItWorksView() {
         <li>
           <h2>Open a product</h2>
           <p>
-            Read the product details and indicative prices. Prices can change,
-            and Marketplace does not sell the product.
+            Read the details and compare prices. The list shows the stores that
+            have the product in stock. {ORDER_NOTE}
+          </p>
+          <p>
+            {PRICE_NOTE} Prices can change, and Marketplace does not sell the
+            product.
           </p>
         </li>
         <li>
-          <h2>Find a deal</h2>
+          <h2>Go to the store</h2>
           <p>
-            Find deal opens a Google search for that product in Cyprus, so you
-            can check current offers yourself.
+            Choose a store to open the product on its own website. When there is
+            no store to open, Find deal starts a Google search for that product
+            in Cyprus.
           </p>
         </li>
       </ol>

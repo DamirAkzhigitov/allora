@@ -7,7 +7,9 @@ test('category HTML has the products', async ({ page }) => {
   await page.goto('/categories/tv')
 
   await expect(page).toHaveTitle('TV & video | Marketplace')
-  await expect(page.getByRole('link', { name: 'Find deal' })).toHaveCount(20)
+  await expect(
+    page.getByRole('heading', { level: 2, name: /^(Mock|Test)/ })
+  ).toHaveCount(20)
   await expect(
     page.getByRole('link', { name: 'Mockbeam Projector 01' })
   ).toHaveAttribute('href', '/categories/tv/items/mockbeam-01')
@@ -31,5 +33,8 @@ test('product HTML has the product', async ({ page }) => {
   await expect(
     page.getByRole('heading', { level: 1, name: 'Testvision TV 01' })
   ).toBeVisible()
-  await expect(page.getByRole('heading', { name: '210.00 EUR' })).toBeVisible()
+  await expect(
+    page.getByRole('heading', { name: 'From 210.00 € · 4 stores' })
+  ).toBeVisible()
+  await expect(page.getByRole('link', { name: /^Demo Store/ })).toHaveCount(3)
 })
