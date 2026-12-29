@@ -11,6 +11,7 @@ import { renderApp } from '../../test/renderApp.tsx'
 
 const url = '/categories/tv/items/beam-one'
 const path = '/api/categories/tv/items/beam-one/'
+const filtersPath = '/api/categories/tv/filters/'
 
 function backLink(name: string) {
   return screen.getByRole('link', { name }).getAttribute('href')
@@ -67,12 +68,42 @@ describe('ItemView', () => {
     ).toBeTruthy()
     const specs = screen.getAllByRole('listitem').slice(3)
     expect(specs.map((row) => row.textContent)).toEqual([
-      'brightness_lumens3000',
-      'portableYes'
+      'Brightness3000 lm',
+      'PortableYes'
     ])
     expect(backLink('TV & video')).toBe('/categories/tv')
     expect(document.title).toBe('Beam One | Marketplace')
+    expect(catalog.requests).toEqual([path, filtersPath])
+  })
+
+  it('writes spec names readably when the filters do not load', async () => {
+    renderApp(url, {
+      items: [makeItem({ specs: { screen_in: 55, hdmi_ports: 3 } })],
+      replies: { [filtersPath]: serverError }
+    })
+    expect(
+      await screen.findByRole('heading', { level: 2, name: 'Screen in' })
+    ).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'Hdmi ports' })).toBeTruthy()
+  })
+
+  it('does not load the filters for a product without specs', async () => {
+    const { catalog } = renderApp(url, { items: [makeItem({ specs: {} })] })
+    await screen.findByRole('heading', { level: 1, name: 'Beam One' })
     expect(catalog.requests).toEqual([path])
+  })
+
+  it('uses the filters of the category page the shopper came from', async () => {
+    const { catalog, user } = renderApp('/categories/tv', {
+      items: [makeItem()]
+    })
+    await user.click(await screen.findByRole('link', { name: 'Beam One' }))
+    expect(
+      await screen.findByRole('heading', { level: 2, name: 'Brightness' })
+    ).toBeTruthy()
+    expect(
+      catalog.requests.filter((request) => request === filtersPath)
+    ).toHaveLength(1)
   })
 
   it('shows the old price in the heading while a discount runs', async () => {

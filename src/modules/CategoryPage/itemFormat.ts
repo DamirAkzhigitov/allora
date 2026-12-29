@@ -66,6 +66,28 @@ export function itemTags(item: Item) {
   return tags.slice(0, 4)
 }
 
+/** "screen_in" as "Screen in", for a spec that the filters do not name. */
+function readableName(key: string) {
+  const name = formatOption(key)
+  return name.charAt(0).toUpperCase() + name.slice(1)
+}
+
+/** The specs with the labels and units of the category's filters. */
+export function itemSpecs(
+  item: Item,
+  filters: FiltersResponse | undefined,
+  keys = Object.keys(item.specs)
+) {
+  return keys.map((key) => {
+    const attribute = specMeta(filters, item.subcategoryId, key)
+    return {
+      key,
+      label: attribute?.label ?? readableName(key),
+      value: formatSpecValue(item.specs[key], attribute?.unit ?? '')
+    }
+  })
+}
+
 export function itemHighlights(
   item: Item,
   filters: FiltersResponse | undefined
@@ -81,14 +103,7 @@ export function itemHighlights(
     ...preferred.filter((key) => key in item.specs),
     ...Object.keys(item.specs).filter((key) => !preferred.includes(key))
   ]
-  const highlights = keys.slice(0, 3).map((key) => {
-    const attribute = specMeta(filters, item.subcategoryId, key)
-    return {
-      key,
-      label: attribute?.label ?? formatOption(key),
-      value: formatSpecValue(item.specs[key], attribute?.unit ?? '')
-    }
-  })
+  const highlights = itemSpecs(item, filters, keys.slice(0, 3))
 
   if (highlights.length < 3 && mentionsWireless(item)) {
     highlights.push({ key: 'wireless', label: 'Wireless', value: 'Yes' })

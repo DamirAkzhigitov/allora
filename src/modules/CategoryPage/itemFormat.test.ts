@@ -195,7 +195,7 @@ describe('itemHighlights', () => {
     })
     expect(itemHighlights(item, filters)).toEqual([
       { key: 'brightness_lumens', label: 'Brightness', value: '3700 lm' },
-      { key: 'resolution', label: 'resolution', value: '1920×1080' },
+      { key: 'resolution', label: 'Resolution', value: '1920×1080' },
       { key: 'power_w', label: 'Lamp power', value: '300 W' }
     ])
   })
@@ -203,7 +203,7 @@ describe('itemHighlights', () => {
   it('works before the filters are loaded', () => {
     const item = makeItem({ specs: { power_w: 300 } })
     expect(itemHighlights(item, undefined)).toEqual([
-      { key: 'power_w', label: 'power w', value: '300' }
+      { key: 'power_w', label: 'Power w', value: '300' }
     ])
   })
 

@@ -2,9 +2,13 @@ import { IconArrowRight } from '@tabler/icons-react'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { isNotFoundError, webUrl } from '../../api/catalog.ts'
-import { useGetItemQuery } from '../../api/catalogApi.ts'
+import {
+  useGetCategoryFiltersQuery,
+  useGetItemQuery
+} from '../../api/catalogApi.ts'
 import { countFindDeal, countStoreClick } from '../../api/counts.ts'
 import { loadErrorMessage } from '../../api/errors.ts'
+import { itemSpecs } from '../CategoryPage/itemFormat.ts'
 import { categories } from '../Home/categories.ts'
 import { OfferPrice } from '../StoreOffers/OfferPrice.tsx'
 import {
@@ -17,12 +21,6 @@ import { StoreOffers } from '../StoreOffers/StoreOffers.tsx'
 import { useCountShown } from '../StoreOffers/useCountShown.ts'
 import { findDealUrl } from './findDeal.ts'
 import './ItemView.css'
-
-function formatSpec(value: unknown) {
-  if (Array.isArray(value)) return value.join(', ')
-  if (typeof value === 'boolean') return value ? 'Yes' : 'No'
-  return String(value)
-}
 
 function ItemMedia({ src, alt }: { src: string; alt: string }) {
   const [failedSrc, setFailedSrc] = useState('')
@@ -49,6 +47,12 @@ export function ItemView() {
     { categoryId: category?.id ?? '', itemId },
     { skip: !category }
   )
+  // Only the filters know the labels and units of specs. They are here already when
+  // the page comes from the server or the shopper comes from the category.
+  const hasSpecs = Boolean(item && Object.keys(item.specs).length > 0)
+  const { data: filters } = useGetCategoryFiltersQuery(category?.id ?? '', {
+    skip: !category || !hasSpecs
+  })
   useCountShown(item)
 
   if (!category) {
@@ -148,12 +152,12 @@ export function ItemView() {
           <p>Marketplace does not sell this product.</p>
         )}
       </section>
-      {Object.keys(item.specs).length > 0 ? (
+      {hasSpecs ? (
         <ul className="page-list">
-          {Object.entries(item.specs).map(([key, value]) => (
+          {itemSpecs(item, filters).map(({ key, label, value }) => (
             <li key={key}>
-              <h2>{key}</h2>
-              <p>{formatSpec(value)}</p>
+              <h2>{label}</h2>
+              <p>{value}</p>
             </li>
           ))}
         </ul>

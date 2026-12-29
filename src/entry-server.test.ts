@@ -61,9 +61,13 @@ describe('render', () => {
 
       expect(text(page.html)).toContain('A small test projector')
       expect(text(page.html)).toContain('199.00 €')
+      expect(text(page.html)).toContain('3000 lm')
       expect(page.title).toBe('Beam One | Marketplace')
       expect(page.description).toMatch(/^Beam One in the Marketplace catalog/)
-      expect(catalog.requests).toEqual(['/api/categories/tv/items/beam-one/'])
+      expect(catalog.requests.toSorted()).toEqual([
+        '/api/categories/tv/filters/',
+        '/api/categories/tv/items/beam-one/'
+      ])
     }
   )
 

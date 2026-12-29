@@ -103,9 +103,9 @@ describe('hydration', () => {
 
     expect(page.errors).toEqual([])
     expect(screen.getByRole('heading', { name: 'Beam One' })).toBe(heading)
-    expect(page.catalog.requests).toEqual([
-      '/api/categories/tv/items/beam-one/'
-    ])
+    expect(screen.getByText('3000 lm')).toBeTruthy()
+    expect(page.serverRequests).toBe(2)
+    expect(page.catalog.requests).toHaveLength(page.serverRequests)
   })
 
   it.each([
