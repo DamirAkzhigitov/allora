@@ -1,3 +1,7 @@
+.store-offers {
+  container-type: inline-size;
+}
+
 .store-offers ul {
   margin: 0;
   padding: 0;
@@ -64,12 +68,48 @@ a.store-offer:focus-visible {
 
 .store-offer-price {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: flex-end;
-  gap: 0 var(--space-2);
+  flex-direction: column;
+  align-items: flex-end;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+.store-offer-amounts {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.store-offer-until {
+  color: var(--text);
+  font-size: 0.8rem;
+}
+
+/* A narrow list, on a phone or a grid card, has no room for prices side by side */
+@container (max-width: 480px) {
+  .store-offer-amounts {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0;
+  }
+}
+
+/* The narrowest phones: keep room for the store's name */
+@container (max-width: 320px) {
+  .store-offer {
+    gap: var(--space-2);
+    padding: var(--space-2);
+  }
+
+  .store-offer-logo {
+    width: 40px;
+  }
+
+  .store-offer-until {
+    max-width: 6.5em;
+    text-align: right;
+    white-space: normal;
+  }
 }
 
 .store-offer > svg {

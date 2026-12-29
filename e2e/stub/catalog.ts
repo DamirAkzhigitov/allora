@@ -91,9 +91,20 @@ const TV_SUBCATEGORIES: Subcategory[] = [
 /** Stores by letter. C has no logo, and `-` is a store that has not agreed. */
 type StoreLetter = 'A' | 'B' | 'C' | '-'
 
+/** Far enough ahead for the discount to run in every test. */
+const SALE_ENDS_AT = '2099-12-31T22:00:00Z'
+
+/** A third number is the old price of a discount. */
+type StoreRow = [letter: StoreLetter, price: number, oldPrice?: number]
+
 /** Logos and store pages are the real demo files, served by the app. */
-function storeOffer(letter: StoreLetter, price: number, id: string): Offer {
-  const common = { price: price.toFixed(2), currency: 'EUR' }
+function storeOffer([letter, price, oldPrice]: StoreRow, id: string): Offer {
+  const common = {
+    price: price.toFixed(2),
+    currency: 'EUR',
+    oldPrice: oldPrice?.toFixed(2) ?? null,
+    saleEndsAt: oldPrice ? SALE_ENDS_AT : null
+  }
   if (letter === '-') return { store: null, url: null, ...common }
   const key = letter.toLowerCase()
   return {
@@ -111,9 +122,9 @@ function storeOffer(letter: StoreLetter, price: number, id: string): Offer {
 function tvItem(
   id: string,
   fields: Pick<Item, 'subcategoryId' | 'title' | 'brand' | 'specs' | 'image'>,
-  stores: [StoreLetter, number][]
+  stores: StoreRow[]
 ): ItemDetail {
-  const offers = stores.map(([letter, price]) => storeOffer(letter, price, id))
+  const offers = stores.map((store) => storeOffer(store, id))
   return {
     ...fields,
     id,
@@ -122,6 +133,8 @@ function tvItem(
     available: offers.length > 0,
     fromPrice: offers[0]?.price ?? null,
     fromCurrency: offers[0]?.currency ?? null,
+    fromOldPrice: offers[0]?.oldPrice ?? null,
+    fromSaleEndsAt: offers[0]?.saleEndsAt ?? null,
     storeCount: offers.length,
     hasStoreLink: offers.some((offer) => offer.url !== null),
     offers
@@ -138,7 +151,8 @@ function twoDigits(value: number) {
 
 /**
  * 16 televisions in four stores: every 4th is out of stock, every 3rd has no
- * Bluetooth.
+ * Bluetooth. TV 02 has a discount in its cheapest store and in another one, TV 03
+ * only in a store that is not the cheapest.
  */
 const televisions = numbered(16).map((n) =>
   tvItem(
@@ -156,9 +170,9 @@ const televisions = numbered(16).map((n) =>
     n % 4 === 0
       ? []
       : [
-          ['B', 200 + n * 10],
+          ['B', 200 + n * 10, n === 2 ? 1299 : undefined],
           ['-', 210 + n * 10],
-          ['A', 220 + n * 10],
+          ['A', 220 + n * 10, n === 2 || n === 3 ? 320 : undefined],
           ['C', 230 + n * 10]
         ]
   )

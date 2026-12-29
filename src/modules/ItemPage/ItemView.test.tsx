@@ -65,6 +65,29 @@ describe('ItemView', () => {
     expect(catalog.requests).toEqual([path])
   })
 
+  it('shows the old price in the heading while a discount runs', async () => {
+    renderApp(url, {
+      items: [
+        makeItem({
+          offers: [
+            makeOffer('A', '80.00', {
+              oldPrice: '100.00',
+              saleEndsAt: '2027-01-10T22:00:00Z'
+            })
+          ]
+        })
+      ]
+    })
+    const heading = await screen.findByRole('heading', {
+      level: 2,
+      name: /^From/
+    })
+    expect(heading.textContent).toBe(
+      'From Old price 100.00 € New price 80.00 € · 1 store'
+    )
+    expect(screen.getByText('Discount until 10 January')).toBeTruthy()
+  })
+
   it('opens a search from Find deal when no store can be opened', async () => {
     renderApp(url, {
       items: [makeItem({ offers: [makeAnonymousOffer('199.00')] })]

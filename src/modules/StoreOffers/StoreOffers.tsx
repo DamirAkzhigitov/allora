@@ -1,7 +1,8 @@
 import { IconBuildingStore, IconExternalLink } from '@tabler/icons-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { webUrl, type Offer } from '../../api/catalog.ts'
-import { formatPrice } from './priceText.ts'
+import { OfferPrice } from './OfferPrice.tsx'
+import { saleEndText } from './priceText.ts'
 import './StoreOffers.css'
 
 function StoreLogo({ store }: { store: Offer['store'] }) {
@@ -35,11 +36,23 @@ function StoreLogo({ store }: { store: Offer['store'] }) {
   )
 }
 
-/** The place for a crossed-out old price is before the current one. */
 function StorePrice({ offer }: { offer: Offer }) {
+  const until = offer.oldPrice ? saleEndText(offer.saleEndsAt) : null
   return (
     <span className="store-offer-price">
-      <strong>{formatPrice(offer.price, offer.currency)}</strong>
+      <span className="store-offer-amounts">
+        <OfferPrice
+          price={offer.price}
+          currency={offer.currency}
+          oldPrice={offer.oldPrice}
+        />
+      </span>
+      {until ? (
+        <>
+          {' '}
+          <span className="store-offer-until">{until}</span>
+        </>
+      ) : null}
     </span>
   )
 }

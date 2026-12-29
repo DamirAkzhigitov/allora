@@ -6,6 +6,10 @@ export type Offer = {
   url: string | null
   price: string
   currency: string
+  /** The store's regular price, only while its discount runs. */
+  oldPrice: string | null
+  /** When that discount ends, if the store says. */
+  saleEndsAt: string | null
 }
 
 export type Item = {
@@ -21,6 +25,9 @@ export type Item = {
   /** The cheapest price in stock, null when no store has the product. */
   fromPrice: string | null
   fromCurrency: string | null
+  /** The discount of the store behind fromPrice. */
+  fromOldPrice: string | null
+  fromSaleEndsAt: string | null
   /** How many stores have the product in stock. */
   storeCount: number
   /** Whether at least one of those stores can be opened. */

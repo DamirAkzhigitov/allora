@@ -362,6 +362,7 @@
 }
 
 .category-item-buy {
+  container-type: inline-size;
   text-align: right;
 }
 
@@ -399,6 +400,15 @@
   font-weight: 700;
   letter-spacing: 0;
   white-space: nowrap;
+}
+
+.category-item-price .old-price {
+  font-size: 13px;
+}
+
+.category-item-until {
+  display: block;
+  font-size: 12px;
 }
 
 .category-item-count {
@@ -445,6 +455,21 @@
     .category-item-from:hover
     .category-item-count {
     background: var(--category-well);
+  }
+}
+
+/* Two prices and the store count do not fit on one line of a narrow card */
+@container (max-width: 320px) {
+  .category-item-from--sale {
+    flex-wrap: wrap;
+  }
+
+  .category-item-from--sale .category-item-price {
+    flex-basis: 100%;
+  }
+
+  .category-item-from--sale .category-item-dot {
+    display: none;
   }
 }
 

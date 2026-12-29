@@ -144,6 +144,43 @@ test.describe('store logo that does not load', () => {
   })
 })
 
+test('a discount shows the old price on the card, the page and the list', async ({
+  page
+}) => {
+  const prices = 'Old price 1299.00 € New price 220.00 €'
+  await page.goto('/categories/tv?subcategory=television')
+  const toggle = page.getByRole('button', {
+    name: `From ${prices} until 31 December`
+  })
+  await expect(toggle.getByRole('deletion')).toHaveText('1299.00 €')
+  // TV 03 has a discount only in a store that is not its cheapest
+  await expect(
+    page.getByRole('button', { name: /^From 230\.00 €/ })
+  ).toBeVisible()
+
+  await expect(async () => {
+    if ((await toggle.getAttribute('aria-expanded')) === 'false')
+      await toggle.click()
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+  }).toPass()
+  await expect(
+    page.getByRole('link', {
+      name: `Demo Store B ${prices} until 31 December (opens in a new tab)`
+    })
+  ).toBeVisible()
+
+  await page.goto('/categories/tv/items/testvision-02')
+  await expect(
+    page.getByRole('heading', { name: `From ${prices} · 4 stores` })
+  ).toBeVisible()
+  await expect(page.getByText('Discount until 31 December')).toBeVisible()
+  await expect(page.getByRole('deletion')).toHaveText([
+    '1299.00 €',
+    '1299.00 €',
+    '320.00 €'
+  ])
+})
+
 test('filters and sorting survive a reload', async ({ page }) => {
   await page.goto('/categories/tv')
   await tick(page.getByRole('checkbox', { name: 'Televisions' }))

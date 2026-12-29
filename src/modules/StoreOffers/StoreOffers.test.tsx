@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { makeAnonymousOffer, makeOffer } from '../../test/catalogData.ts'
-import { formatPrice, storeCountText } from './priceText.ts'
+import { formatPrice, saleEndText, storeCountText } from './priceText.ts'
 import { StoreOffers } from './StoreOffers.tsx'
 
 afterEach(cleanup)
@@ -73,6 +73,28 @@ describe('StoreOffers', () => {
     }
   )
 
+  it('crosses out the old price and says which price is which', () => {
+    const discounted = makeOffer('A', '80.00', {
+      oldPrice: '100.00',
+      saleEndsAt: '2027-01-10T22:00:00Z'
+    })
+    render(<StoreOffers offers={[discounted]} label="Stores" />)
+    expect(screen.getByRole('link').textContent).toBe(
+      'Demo Store A Old price 100.00 € New price 80.00 € until 10 January (opens in a new tab)'
+    )
+    expect(document.querySelector('del')!.textContent).toBe('100.00 €')
+    expect(document.querySelector('strong')!.textContent).toBe('80.00 €')
+  })
+
+  it('shows no discount words without an old price', () => {
+    const plain = makeOffer('A', '80.00', {
+      saleEndsAt: '2027-01-10T22:00:00Z'
+    })
+    render(<StoreOffers offers={[plain]} label="Stores" />)
+    expect(screen.getByRole('listitem').textContent).not.toMatch(/price|until/)
+    expect(document.querySelector('del')).toBeNull()
+  })
+
   it('has room for a note below the list', () => {
     render(<StoreOffers offers={[offer]} label="Stores" note="A note." />)
     expect(screen.getByText('A note.')).toBeTruthy()
@@ -80,6 +102,23 @@ describe('StoreOffers', () => {
 })
 
 describe('price text', () => {
+  it.each([
+    // Midnight in Cyprus, in winter and in summer
+    ['2027-01-10T22:00:00Z', 'until 10 January'],
+    ['2027-07-10T21:00:00Z', 'until 10 July'],
+    // A date without a time ends at midnight UTC, "23:59" a minute before
+    ['2027-02-01T00:00:00Z', 'until 31 January'],
+    ['2027-01-15T21:59:00Z', 'until 15 January'],
+    ['2027-01-15T12:00:00Z', 'until 15 January']
+  ])('names the last day of a discount ending at %s', (end, text) => {
+    expect(saleEndText(end)).toBe(text)
+  })
+
+  it('has no end text without an end', () => {
+    for (const end of [null, undefined, '', 'soon'])
+      expect(saleEndText(end)).toBeNull()
+  })
+
   it('writes euro as a sign and other currencies as a code', () => {
     expect(formatPrice('199.00', 'EUR')).toBe('199.00 €')
     expect(formatPrice('199.00', 'GBP')).toBe('199.00 GBP')

@@ -1,0 +1,7 @@
+/* Crossed out as well as smaller, so the difference does not rest on colour */
+.old-price {
+  font-size: 0.85em;
+  font-weight: 400;
+  text-decoration: line-through;
+  white-space: nowrap;
+}
