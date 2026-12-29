@@ -1,8 +1,11 @@
+import { IconArrowRight } from '@tabler/icons-react'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
-import { isNotFoundError, itemImageSrc } from '../../api/catalog.ts'
+import { isNotFoundError, webUrl } from '../../api/catalog.ts'
 import { useGetItemQuery } from '../../api/catalogApi.ts'
 import { categories } from '../Home/categories.ts'
+import { formatPrice, storeCountText } from '../StoreOffers/priceText.ts'
+import { StoreOffers } from '../StoreOffers/StoreOffers.tsx'
 import { findDealUrl } from './findDeal.ts'
 import './ItemView.css'
 
@@ -75,24 +78,40 @@ export function ItemView() {
       <Link className="page-back" to={`/categories/${category.id}`}>
         {category.title}
       </Link>
-      <ItemMedia src={itemImageSrc(item.image)} alt={item.title} />
+      <ItemMedia src={webUrl(item.image)} alt={item.title} />
       <header className="page-header">
         <h1>{item.title}</h1>
         {item.brand ? <p>{item.brand}</p> : null}
         {item.detail ? <p>{item.detail}</p> : null}
       </header>
-      <p className="page-note">
-        Marketplace does not sell this product. Prices are indicative and may
-        change.
-      </p>
-      <a
-        className="find-deal"
-        href={findDealUrl(item)}
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        Find deal
-      </a>
+      <section className="item-stores" aria-labelledby="item-stores-title">
+        <h2 id="item-stores-title">
+          {item.fromPrice
+            ? `From ${formatPrice(item.fromPrice, item.fromCurrency)} · ${storeCountText(item.storeCount)}`
+            : 'Not in stock right now'}
+        </h2>
+        {item.offers.length > 0 ? (
+          <StoreOffers
+            offers={item.offers}
+            label="Stores that have this product"
+          />
+        ) : null}
+        {item.hasStoreLink ? null : (
+          <a
+            className="find-deal"
+            href={findDealUrl(item)}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Find deal
+            <IconArrowRight size={16} stroke={2} aria-hidden="true" />
+          </a>
+        )}
+        <p>
+          Marketplace does not sell this product. Prices are indicative and may
+          change.
+        </p>
+      </section>
       {Object.keys(item.specs).length > 0 ? (
         <ul className="page-list">
           {Object.entries(item.specs).map(([key, value]) => (
@@ -103,17 +122,6 @@ export function ItemView() {
           ))}
         </ul>
       ) : null}
-      {item.offers.length === 0 ? <p>No prices yet.</p> : null}
-      <ul className="page-list">
-        {item.offers.map((offer, index) => (
-          <li key={`${offer.currency}-${offer.price}-${index}`}>
-            <h2>
-              {offer.price} {offer.currency}
-            </h2>
-            <p>{offer.available ? 'Available' : 'Unavailable'}</p>
-          </li>
-        ))}
-      </ul>
     </main>
   )
 }

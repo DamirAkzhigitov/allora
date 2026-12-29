@@ -5,7 +5,6 @@
   --category-blue: #3b82f6;
   --category-well: #f6f6f8;
   --category-tag: #f3f4f6;
-  --category-deal: #de1662;
   --category-card: #fff;
   max-width: 1200px;
   padding: 28px 32px 40px;
@@ -35,18 +34,6 @@
     --category-tag: #1f2028;
     --category-card: #16171d;
   }
-}
-
-.category-sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
 }
 
 .category-filters-toggle {
@@ -378,23 +365,106 @@
   text-align: right;
 }
 
-.category-item-price {
+.category-item-from {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
   margin: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--category-line);
+  border-radius: 8px;
+  background: none;
   color: var(--category-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 
-.category-item-price span {
-  display: block;
+.category-item-from:hover {
+  background: var(--category-well);
+}
+
+.category-item-price {
   color: var(--category-muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .category-item-price strong {
-  display: block;
-  margin-top: 2px;
-  font-size: 22px;
+  margin-left: 2px;
+  color: var(--category-text);
+  font-size: 20px;
   font-weight: 700;
   letter-spacing: 0;
+  white-space: nowrap;
+}
+
+.category-item-count {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* The narrow column on the right of a wide card: price above, stores below */
+@media (min-width: 901px) {
+  .category-item:not(.category-item--grid) .category-item-from {
+    display: block;
+    padding: 0;
+    border: 0;
+    background: none;
+    text-align: right;
+  }
+
+  .category-item:not(.category-item--grid) .category-item-price strong {
+    display: block;
+    margin: 2px 0 0;
+    font-size: 22px;
+  }
+
+  .category-item:not(.category-item--grid) .category-item-dot {
+    display: none;
+  }
+
+  .category-item:not(.category-item--grid) .category-item-count {
+    justify-content: center;
+    box-sizing: border-box;
+    min-height: 40px;
+    margin-top: 10px;
+    padding: 8px 12px;
+    border: 1px solid var(--category-line);
+    border-radius: 8px;
+  }
+
+  .category-item:not(.category-item--grid)
+    .category-item-from:hover
+    .category-item-count {
+    background: var(--category-well);
+  }
+}
+
+.category-item-stores {
+  grid-column: 1 / -1;
+  font-size: 15px;
+}
+
+.category-item-stores > p {
+  margin: 0;
+  color: var(--category-muted);
+}
+
+.category-item-stores > p button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--category-blue);
+  font: inherit;
+  cursor: pointer;
 }
 
 .category-item-stock {
@@ -415,26 +485,11 @@
   background: #9ca3af;
 }
 
-.category-item-stock.is-available::before {
-  background: #22c55e;
-}
-
 .category-item-buy .find-deal {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
   width: 100%;
-  box-sizing: border-box;
   margin: 12px 0 0;
   padding: 10px 12px;
-  border: 0;
-  border-radius: 8px;
-  background: var(--category-deal);
-  color: #fff;
   font-size: 14px;
-  font-weight: 600;
-  text-decoration: none;
 }
 
 .category-list--grid {
@@ -446,6 +501,8 @@
 .category-item--grid {
   grid-template-columns: 1fr;
   align-items: stretch;
+  /* An open store list next to it must not spread the content of this card */
+  align-content: start;
 }
 
 .category-item--grid .category-item-media {

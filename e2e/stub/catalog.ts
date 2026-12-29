@@ -3,9 +3,10 @@ import type {
   FiltersResponse,
   Item,
   ItemDetail,
-  ItemListResponse
+  ItemListResponse,
+  Offer
 } from '../../src/api/catalog.ts'
-import { STUB_URL } from '../addresses.ts'
+import { APP_URL, STUB_URL } from '../addresses.ts'
 
 type Subcategory = FiltersResponse['subcategories'][number]
 
@@ -87,25 +88,43 @@ const TV_SUBCATEGORIES: Subcategory[] = [
   }
 ]
 
+/** Stores by letter. C has no logo, and `-` is a store that has not agreed. */
+type StoreLetter = 'A' | 'B' | 'C' | '-'
+
+/** Logos and store pages are the real demo files, served by the app. */
+function storeOffer(letter: StoreLetter, price: number, id: string): Offer {
+  const common = { price: price.toFixed(2), currency: 'EUR' }
+  if (letter === '-') return { store: null, url: null, ...common }
+  const key = letter.toLowerCase()
+  return {
+    store: {
+      name: `Demo Store ${letter}`,
+      logo:
+        letter === 'C' ? null : `${APP_URL}/demo-stores/demo-store-${key}.svg`
+    },
+    url: `${APP_URL}/demo-stores/store.html?store=${key}&product=${id}`,
+    ...common
+  }
+}
+
+/** `stores` has the stores with the product in stock, cheapest first. */
 function tvItem(
   id: string,
   fields: Pick<Item, 'subcategoryId' | 'title' | 'brand' | 'specs' | 'image'>,
-  prices: string[],
-  inStock: boolean
+  stores: [StoreLetter, number][]
 ): ItemDetail {
+  const offers = stores.map(([letter, price]) => storeOffer(letter, price, id))
   return {
     ...fields,
     id,
     categoryId: 'tv',
     detail: `${fields.title}, a made-up product for tests`,
-    available: inStock && prices.length > 0,
-    fromPrice: prices[0] ?? null,
-    fromCurrency: prices.length > 0 ? 'EUR' : null,
-    offers: prices.map((price) => ({
-      price,
-      currency: 'EUR',
-      available: inStock
-    }))
+    available: offers.length > 0,
+    fromPrice: offers[0]?.price ?? null,
+    fromCurrency: offers[0]?.currency ?? null,
+    storeCount: offers.length,
+    hasStoreLink: offers.some((offer) => offer.url !== null),
+    offers
   }
 }
 
@@ -117,7 +136,10 @@ function twoDigits(value: number) {
   return String(value).padStart(2, '0')
 }
 
-/** 16 televisions: every 4th is out of stock, every 3rd has no Bluetooth. */
+/**
+ * 16 televisions in four stores: every 4th is out of stock, every 3rd has no
+ * Bluetooth.
+ */
 const televisions = numbered(16).map((n) =>
   tvItem(
     `testvision-${twoDigits(n)}`,
@@ -131,12 +153,21 @@ const televisions = numbered(16).map((n) =>
         features: n % 3 === 0 ? ['wifi'] : ['wifi', 'bluetooth']
       }
     },
-    [`${200 + n * 10}.00`, `${220 + n * 10}.00`],
-    n % 4 !== 0
+    n % 4 === 0
+      ? []
+      : [
+          ['B', 200 + n * 10],
+          ['-', 210 + n * 10],
+          ['A', 220 + n * 10],
+          ['C', 230 + n * 10]
+        ]
   )
 )
 
-/** 10 projectors. The last one has no price and no brightness. */
+/**
+ * 10 projectors in one store each. For even numbers that store has not agreed
+ * to be named. The last one is out of stock and has no brightness.
+ */
 const projectors = numbered(10).map((n) =>
   tvItem(
     `mockbeam-${twoDigits(n)}`,
@@ -151,8 +182,7 @@ const projectors = numbered(10).map((n) =>
         portable: n <= 4
       }
     },
-    n === 10 ? [] : [`${1000 - n * 50}.00`],
-    true
+    n === 10 ? [] : [[n % 2 === 0 ? '-' : 'A', 1000 - n * 50]]
   )
 )
 

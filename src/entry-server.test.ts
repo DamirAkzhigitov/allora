@@ -18,7 +18,7 @@ describe('render', () => {
     const page = await render('/categories/tv')
 
     expect(text(page.html)).toContain('Beam One')
-    expect(text(page.html)).toContain('199.00 EUR')
+    expect(text(page.html)).toContain('199.00 €')
     expect(text(page.html)).toContain('Projectors: Color')
     expect(page.html).toContain('href="/categories/tv/items/beam-one"')
     expect(page.title).toBe('TV & video | Marketplace')
@@ -60,7 +60,7 @@ describe('render', () => {
       const page = await render(url)
 
       expect(text(page.html)).toContain('A small test projector')
-      expect(text(page.html)).toContain('199.00 EUR')
+      expect(text(page.html)).toContain('199.00 €')
       expect(page.title).toBe('Beam One | Marketplace')
       expect(page.description).toMatch(/^Beam One in the Marketplace catalog/)
       expect(catalog.requests).toEqual(['/api/categories/tv/items/beam-one/'])

@@ -6,7 +6,7 @@ type PageMeta = {
 }
 
 const homeDescription =
-  'Marketplace is an independent catalog of products and indicative prices in Cyprus. We do not sell products. Find deal opens a Google search.'
+  'Marketplace is an independent catalog of products and indicative store prices in Cyprus. We do not sell products.'
 
 function normalizePath(pathname: string) {
   const path = pathname.split('?')[0].split('#')[0]
@@ -39,7 +39,7 @@ export function pageMeta(
     return {
       title: 'How it works | Marketplace',
       description:
-        'Browse a category, open a product to see indicative prices, then use Find deal to search Google.'
+        'Browse a category, compare indicative store prices for a product, then open the store that suits you.'
     }
   }
 
@@ -47,7 +47,7 @@ export function pageMeta(
     return {
       title: 'Privacy | Marketplace',
       description:
-        'Marketplace stores a theme preference in your browser. Find deal opens Google, which has its own privacy policy.'
+        'Marketplace stores a theme preference in your browser. Store links and Find deal open other sites, which have their own privacy policies.'
     }
   }
 
@@ -67,7 +67,7 @@ export function pageMeta(
     return {
       title: `${title || 'Product'} | Marketplace`,
       description: title
-        ? `${title} in the Marketplace catalog for Cyprus. Prices are indicative. Find deal opens a Google search.`
+        ? `${title} in the Marketplace catalog for Cyprus. Compare indicative prices from stores.`
         : `Product details in the Marketplace catalog for Cyprus.${category ? ` ${category.title}.` : ''}`
     }
   }

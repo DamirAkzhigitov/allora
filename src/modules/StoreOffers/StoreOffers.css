@@ -1,0 +1,91 @@
+.store-offers ul {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  list-style: none;
+}
+
+.store-offers li + li {
+  border-top: 1px solid var(--border);
+}
+
+.store-offer {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  color: var(--text-h);
+  line-height: 1.35;
+  text-decoration: none;
+}
+
+a.store-offer:hover {
+  background: var(--code-bg);
+}
+
+a.store-offer:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* Stays white in the dark theme: most logos are drawn for a white page */
+.store-offer-logo {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 56px;
+  height: 36px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: #fff;
+  color: #4b5563;
+  font-weight: 700;
+}
+
+.store-offer-logo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.store-offer-name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.store-offer-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 0 var(--space-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.store-offer > svg {
+  flex: none;
+  color: var(--text);
+}
+
+/* Keeps prices in line when only some rows have the link icon */
+.store-offers ul:has(a) div.store-offer::after {
+  flex: none;
+  width: 16px;
+  content: '';
+}
+
+.store-offers-note {
+  margin: var(--space-2) 0 0;
+  color: var(--text);
+  font-size: 0.9rem;
+}

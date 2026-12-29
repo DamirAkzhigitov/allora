@@ -1,7 +1,11 @@
 // @vitest-environment jsdom
 import { screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { makeItem } from '../../test/catalogData.ts'
+import {
+  makeAnonymousOffer,
+  makeItem,
+  makeOffer
+} from '../../test/catalogData.ts'
 import { serverError } from '../../test/fakeCatalog.ts'
 import { pageQuery, renderApp } from '../../test/renderApp.tsx'
 
@@ -15,9 +19,6 @@ const television = makeItem({
   subcategoryId: 'television',
   title: 'Wide TV',
   specs: { screen_size: 55 },
-  available: false,
-  fromPrice: null,
-  fromCurrency: null,
   offers: []
 })
 const items = [projector, television]
@@ -54,20 +55,22 @@ describe('product list', () => {
     const { catalog } = renderApp('/categories/tv', { items })
 
     const card = (await product('Beam One')).closest('li')!
-    expect(within(card).getByText('199.00 EUR')).toBeTruthy()
-    expect(within(card).getByText('Available')).toBeTruthy()
+    expect(within(card).getByText('199.00 €')).toBeTruthy()
+    expect(within(card).getByText('1 store')).toBeTruthy()
     expect(within(card).getByText('Brightness')).toBeTruthy()
     expect(within(card).getByText('3000 lm')).toBeTruthy()
-    const deal = within(card).getByRole<HTMLAnchorElement>('link', {
+    expect(within(card).queryByRole('link', { name: 'Find deal' })).toBeNull()
+
+    const soldOut = (await product('Wide TV')).closest('li')!
+    expect(within(soldOut).getByText('Not in stock right now')).toBeTruthy()
+    expect(within(soldOut).queryByText(/From/)).toBeNull()
+    expect(within(soldOut).queryByRole('button')).toBeNull()
+    const deal = within(soldOut).getByRole<HTMLAnchorElement>('link', {
       name: 'Find deal'
     })
     expect(new URL(deal.href).searchParams.get('q')).toBe(
-      'Testbrand Beam One Cyprus'
+      'Testbrand Wide TV Cyprus'
     )
-
-    const soldOut = (await product('Wide TV')).closest('li')!
-    expect(within(soldOut).getByText('No price yet')).toBeTruthy()
-    expect(within(soldOut).getByText('Unavailable')).toBeTruthy()
 
     expect(
       screen.getByRole('heading', { level: 1, name: 'TV & video' })
@@ -99,6 +102,123 @@ describe('product list', () => {
     expect(list.getAttribute('aria-pressed')).toBe('false')
     expect(grid.getAttribute('aria-pressed')).toBe('true')
     expect(await product('Beam One')).toBeTruthy()
+  })
+})
+
+describe('store list on a card', () => {
+  const detailPath = '/api/categories/tv/items/beam-one/'
+
+  it('opens and closes with a click, and loads the stores once', async () => {
+    const { catalog, user } = renderApp('/categories/tv', {
+      items: [
+        makeItem({
+          offers: [makeOffer('B', '180.00'), makeOffer('A', '199.00')]
+        })
+      ]
+    })
+    const toggle = await screen.findByRole('button', {
+      name: 'From 180.00 € · 2 stores'
+    })
+    expect(toggle.getAttribute('aria-expanded')).toBe('false')
+    expect(catalog.requests).not.toContain(detailPath)
+
+    await user.click(toggle)
+    const list = await screen.findByRole('list', {
+      name: 'Stores that have Beam One'
+    })
+    expect(toggle.getAttribute('aria-expanded')).toBe('true')
+    expect(
+      document
+        .getElementById(toggle.getAttribute('aria-controls')!)!
+        .contains(list)
+    ).toBe(true)
+    expect(
+      within(list)
+        .getAllByRole('link')
+        .map((link) => link.getAttribute('href'))
+    ).toEqual([
+      'https://demo-store-b.test/products/1',
+      'https://demo-store-a.test/products/1'
+    ])
+
+    await user.click(toggle)
+    expect(toggle.getAttribute('aria-expanded')).toBe('false')
+    expect(screen.queryByRole('list', { name: /^Stores/ })).toBeNull()
+    await user.click(toggle)
+    await screen.findByRole('list', { name: /^Stores/ })
+    expect(
+      catalog.requests.filter((request) => request === detailPath)
+    ).toHaveLength(1)
+  })
+
+  it('opens with the keyboard', async () => {
+    const { user } = renderApp('/categories/tv', { items: [projector] })
+    const toggle = await screen.findByRole('button', { name: /1 store$/ })
+    toggle.focus()
+    await user.keyboard('{Enter}')
+    await screen.findByRole('list', { name: /^Stores/ })
+    await user.tab()
+    expect(document.activeElement?.getAttribute('href')).toBe(
+      'https://demo-store-a.test/products/1'
+    )
+  })
+
+  it('offers a search when no store can be opened', async () => {
+    const { user } = renderApp('/categories/tv', {
+      items: [makeItem({ offers: [makeAnonymousOffer('199.00')] })]
+    })
+    expect(await screen.findByRole('link', { name: 'Find deal' })).toBeTruthy()
+    await user.click(screen.getByRole('button', { name: /^From 199.00 €/ }))
+    const list = await screen.findByRole('list', { name: /^Stores/ })
+    expect(within(list).getByText('Store in Cyprus')).toBeTruthy()
+    expect(within(list).queryByRole('link')).toBeNull()
+  })
+
+  it('shows the newest "From" price once the stores are loaded', async () => {
+    const { user } = renderApp('/categories/tv', {
+      items: [projector],
+      replies: {
+        [detailPath]: () =>
+          Response.json(
+            makeItem({
+              offers: [makeOffer('C', '150.00'), makeOffer('A', '199.00')]
+            })
+          )
+      }
+    })
+    await user.click(await screen.findByRole('button', { name: /1 store$/ }))
+    expect(
+      await screen.findByRole('button', { name: 'From 150.00 € · 2 stores' })
+    ).toBeTruthy()
+  })
+
+  it('says so when the product has just sold out', async () => {
+    const { user } = renderApp('/categories/tv', {
+      items: [projector],
+      replies: { [detailPath]: () => Response.json(makeItem({ offers: [] })) }
+    })
+    await user.click(await screen.findByRole('button', { name: /1 store$/ }))
+    expect(await screen.findByText('Not in stock right now')).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Find deal' })).toBeTruthy()
+    expect(screen.queryByRole('list', { name: /^Stores/ })).toBeNull()
+  })
+
+  it('can try again when the stores do not load', async () => {
+    let online = false
+    const { user } = renderApp('/categories/tv', {
+      items: [projector],
+      replies: {
+        [detailPath]: () => (online ? Response.json(projector) : serverError())
+      }
+    })
+    await user.click(await screen.findByRole('button', { name: /1 store$/ }))
+    expect((await screen.findByRole('alert')).textContent).toContain(
+      'Stores could not be loaded.'
+    )
+
+    online = true
+    await user.click(screen.getByRole('button', { name: 'Try again' }))
+    expect(await screen.findByRole('list', { name: /^Stores/ })).toBeTruthy()
   })
 })
 

@@ -17,3 +17,24 @@
   max-height: 320px;
   object-fit: contain;
 }
+
+.item-stores {
+  max-width: 620px;
+  margin: 0 0 var(--space-5);
+}
+
+.item-stores h2 {
+  margin: 0 0 var(--space-3);
+  color: var(--text-h);
+  font-size: 1.35rem;
+}
+
+.item-stores > p {
+  margin: var(--space-3) 0 0;
+  color: var(--text);
+  font-size: 0.9rem;
+}
+
+.item-stores .store-offers + .find-deal {
+  margin-top: var(--space-3);
+}

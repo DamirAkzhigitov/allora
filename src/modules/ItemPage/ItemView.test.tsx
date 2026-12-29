@@ -1,7 +1,11 @@
 // @vitest-environment jsdom
-import { fireEvent, screen } from '@testing-library/react'
+import { fireEvent, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { makeItem } from '../../test/catalogData.ts'
+import {
+  makeAnonymousOffer,
+  makeItem,
+  makeOffer
+} from '../../test/catalogData.ts'
 import { serverError } from '../../test/fakeCatalog.ts'
 import { renderApp } from '../../test/renderApp.tsx'
 
@@ -19,8 +23,9 @@ describe('ItemView', () => {
         makeItem({
           specs: { brightness_lumens: 3000, portable: true },
           offers: [
-            { price: '199.00', currency: 'EUR', available: true },
-            { price: '249.50', currency: 'EUR', available: false }
+            makeOffer('A', '199.00'),
+            makeAnonymousOffer('205.00'),
+            makeOffer('B', '249.50')
           ]
         })
       ]
@@ -31,22 +36,39 @@ describe('ItemView', () => {
     ).toBeTruthy()
     expect(screen.getByText('Testbrand')).toBeTruthy()
     expect(screen.getByText('A small test projector')).toBeTruthy()
-    const rows = screen
-      .getAllByRole('listitem')
-      .map((row) => row.textContent?.trim())
-    expect(rows).toEqual([
+    expect(
+      screen.getByRole('heading', {
+        level: 2,
+        name: 'From 199.00 € · 3 stores'
+      })
+    ).toBeTruthy()
+    const stores = screen.getByRole('list', {
+      name: 'Stores that have this product'
+    })
+    expect(
+      within(stores)
+        .getAllByRole('listitem')
+        .map((row) => row.textContent)
+    ).toEqual([
+      'Demo Store A 199.00 € (opens in a new tab)',
+      'Store in Cyprus 205.00 €',
+      'Demo Store B 249.50 € (opens in a new tab)'
+    ])
+    expect(screen.queryByRole('link', { name: 'Find deal' })).toBeNull()
+    const specs = screen.getAllByRole('listitem').slice(3)
+    expect(specs.map((row) => row.textContent)).toEqual([
       'brightness_lumens3000',
-      'portableYes',
-      '199.00 EURAvailable',
-      '249.50 EURUnavailable'
+      'portableYes'
     ])
     expect(backLink('TV & video')).toBe('/categories/tv')
     expect(document.title).toBe('Beam One | Marketplace')
     expect(catalog.requests).toEqual([path])
   })
 
-  it('opens a search from Find deal in a new tab', async () => {
-    renderApp(url, { items: [makeItem()] })
+  it('opens a search from Find deal when no store can be opened', async () => {
+    renderApp(url, {
+      items: [makeItem({ offers: [makeAnonymousOffer('199.00')] })]
+    })
     const link = await screen.findByRole<HTMLAnchorElement>('link', {
       name: 'Find deal'
     })
@@ -57,9 +79,14 @@ describe('ItemView', () => {
     expect(link.rel).toContain('noopener')
   })
 
-  it('says when there are no prices', async () => {
+  it('says when no store has the product in stock', async () => {
     renderApp(url, { items: [makeItem({ offers: [] })] })
-    expect(await screen.findByText('No prices yet.')).toBeTruthy()
+    expect(
+      await screen.findByRole('heading', { name: 'Not in stock right now' })
+    ).toBeTruthy()
+    expect(screen.queryByText(/^From/)).toBeNull()
+    expect(screen.queryByRole('list', { name: /^Stores/ })).toBeNull()
+    expect(screen.getByRole('link', { name: 'Find deal' })).toBeTruthy()
   })
 
   it('hides an image that cannot be loaded', async () => {

@@ -1,7 +1,11 @@
-type Offer = {
+/** One store that has the product in stock. */
+export type Offer = {
+  /** Null until the store agrees to be named. */
+  store: { name: string; logo: string | null } | null
+  /** The product page in that store. */
+  url: string | null
   price: string
   currency: string
-  available: boolean
 }
 
 export type Item = {
@@ -14,16 +18,23 @@ export type Item = {
   specs: Record<string, unknown>
   image: string
   available: boolean
+  /** The cheapest price in stock, null when no store has the product. */
   fromPrice: string | null
   fromCurrency: string | null
+  /** How many stores have the product in stock. */
+  storeCount: number
+  /** Whether at least one of those stores can be opened. */
+  hasStoreLink: boolean
 }
 
-export function itemImageSrc(image: string | undefined) {
-  const value = image?.trim() ?? ''
+/** An http(s) address from the catalog, or an empty string for anything else. */
+export function webUrl(address: string | null | undefined) {
+  const value = address?.trim() ?? ''
   return /^https?:\/\//i.test(value) ? value : ''
 }
 
 export type ItemDetail = Item & {
+  /** In stock only, cheapest first, so the first price equals fromPrice. */
   offers: Offer[]
 }
 

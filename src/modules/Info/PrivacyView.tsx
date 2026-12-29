@@ -11,9 +11,9 @@ export function PrivacyView() {
         same setting.
       </p>
       <p>
-        Find deal opens a Google search in a new tab. Google is a separate site
-        with its own privacy policy. Marketplace does not control that search
-        page.
+        A store in a price list opens that store&apos;s own website in a new
+        tab, and Find deal opens a Google search. These are separate sites with
+        their own privacy policies. Marketplace does not control them.
       </p>
     </main>
   )

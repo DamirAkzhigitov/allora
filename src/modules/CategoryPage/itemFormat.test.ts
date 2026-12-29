@@ -23,6 +23,8 @@ function makeItem(patch: Partial<Item> = {}): Item {
     available: true,
     fromPrice: null,
     fromCurrency: null,
+    storeCount: 0,
+    hasStoreLink: false,
     ...patch
   }
 }

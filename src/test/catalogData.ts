@@ -1,4 +1,9 @@
-import type { Attribute, FiltersResponse, ItemDetail } from '../api/catalog.ts'
+import type {
+  Attribute,
+  FiltersResponse,
+  ItemDetail,
+  Offer
+} from '../api/catalog.ts'
 
 function attribute(
   patch: Pick<Attribute, 'key' | 'label' | 'type'> & Partial<Attribute>
@@ -58,7 +63,27 @@ export const tvFilters: FiltersResponse = {
   ]
 }
 
-export function makeItem(patch: Partial<ItemDetail> = {}): ItemDetail {
+/** A row of a made-up store that agreed to be shown. */
+export function makeOffer(letter: string, price: string): Offer {
+  const site = `https://demo-store-${letter.toLowerCase()}.test`
+  return {
+    store: { name: `Demo Store ${letter}`, logo: `${site}/logo.svg` },
+    url: `${site}/products/1`,
+    price,
+    currency: 'EUR'
+  }
+}
+
+/** A row of a store that has not agreed. */
+export function makeAnonymousOffer(price: string): Offer {
+  return { store: null, url: null, price, currency: 'EUR' }
+}
+
+/** Prices, availability and store counts follow the offers, like in the API. */
+export function makeItem({
+  offers = [makeOffer('A', '199.00')],
+  ...patch
+}: Partial<ItemDetail> = {}): ItemDetail {
   return {
     id: 'beam-one',
     categoryId: 'tv',
@@ -68,10 +93,12 @@ export function makeItem(patch: Partial<ItemDetail> = {}): ItemDetail {
     brand: 'Testbrand',
     specs: { brightness_lumens: 3000, color: 'white' },
     image: '',
-    available: true,
-    fromPrice: '199.00',
-    fromCurrency: 'EUR',
-    offers: [{ price: '199.00', currency: 'EUR', available: true }],
+    available: offers.length > 0,
+    fromPrice: offers[0]?.price ?? null,
+    fromCurrency: offers[0]?.currency ?? null,
+    storeCount: offers.length,
+    hasStoreLink: offers.some((offer) => offer.url !== null),
+    offers,
     ...patch
   }
 }
